@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -5,12 +6,10 @@ const LOGIN_API = 'http://localhost:5181/api/TaiKhoan/dang-nhap'
 
 export default function Login() {
   const [cheDo, setCheDo] = useState('login')
-
   const [tenDangNhap, setTenDangNhap] = useState('')
   const [matKhau, setMatKhau] = useState('')
   const [xacNhanMatKhau, setXacNhanMatKhau] = useState('')
   const [email, setEmail] = useState('')
-
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -41,7 +40,14 @@ export default function Login() {
       }
 
       localStorage.setItem('taiKhoan', JSON.stringify(data))
-      navigate('/')
+
+      if (data.vaiTro === 'QuanTriVien') {
+        navigate('/admin')
+      } else if (data.vaiTro === 'KhachHang') {
+        navigate('/khach-hang')
+      } else {
+        setError('Tài khoản chưa được hỗ trợ truy cập giao diện này')
+      }
     } catch {
       setError('Không thể kết nối đến máy chủ')
     } finally {
@@ -50,52 +56,53 @@ export default function Login() {
   }
 
   const handleRegister = async (e) => {
-  e.preventDefault()
-  setError('')
+    e.preventDefault()
+    setError('')
 
-  if (matKhau !== xacNhanMatKhau) {
-    setError('Mật khẩu xác nhận không khớp')
-    return
-  }
-
-  setLoading(true)
-
-  try {
-    const response = await fetch(
-      'http://localhost:5181/api/TaiKhoan/dang-ky',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          tenDangNhap,
-          matKhau,
-          email
-        })
-      }
-    )
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      setError(data.message || 'Đăng ký thất bại')
+    if (matKhau !== xacNhanMatKhau) {
+      setError('Mật khẩu xác nhận không khớp')
       return
     }
 
-    alert('Đăng ký thành công! Bạn có thể đăng nhập.')
+    setLoading(true)
 
-    setTenDangNhap('')
-    setMatKhau('')
-    setXacNhanMatKhau('')
-    setEmail('')
-    setCheDo('login')
-  } catch {
-    setError('Không thể kết nối đến máy chủ')
-  } finally {
-    setLoading(false)
+    try {
+      const response = await fetch(
+        'http://localhost:5181/api/TaiKhoan/dang-ky',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            tenDangNhap,
+            matKhau,
+            email
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.message || 'Đăng ký thất bại')
+        return
+      }
+
+      alert('Đăng ký thành công! Bạn có thể đăng nhập.')
+
+      setTenDangNhap('')
+      setMatKhau('')
+      setXacNhanMatKhau('')
+      setEmail('')
+      setCheDo('login')
+    } catch {
+      setError('Không thể kết nối đến máy chủ')
+    } finally {
+      setLoading(false)
+    }
   }
-}
+
   const handleForgotPassword = (e) => {
     e.preventDefault()
     setError('Chức năng đặt lại mật khẩu chưa được kết nối API.')
@@ -143,7 +150,11 @@ export default function Login() {
             <div style={{ textAlign: 'right' }}>
               <span
                 onClick={() => chuyenCheDo('forgot')}
-                style={{ color: '#d97736', cursor: 'pointer', fontSize: '14px' }}
+                style={{
+                  color: '#d97736',
+                  cursor: 'pointer',
+                  fontSize: '14px'
+                }}
               >
                 Quên mật khẩu?
               </span>
@@ -219,7 +230,11 @@ export default function Login() {
           <>
             <h3>Quên mật khẩu</h3>
 
-            <p style={{ textAlign: 'center', color: '#887d74', fontSize: '14px' }}>
+            <p style={{
+              textAlign: 'center',
+              color: '#887d74',
+              fontSize: '14px'
+            }}>
               Nhập email đã đăng ký để yêu cầu đặt lại mật khẩu.
             </p>
 

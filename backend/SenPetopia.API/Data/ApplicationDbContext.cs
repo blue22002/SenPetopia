@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using SenPetopia.API.Models;
 
@@ -26,38 +27,31 @@ namespace SenPetopia.API.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Khóa chính kép chi tiết giỏ hàng
             modelBuilder.Entity<ChiTietGioHang>()
                 .HasKey(x => new { x.MaGh, x.MaSp });
 
-            // Khóa chính kép chi tiết đơn hàng
             modelBuilder.Entity<ChiTietDonHang>()
                 .HasKey(x => new { x.MaDh, x.MaSp });
 
-            // Mỗi tài khoản chỉ liên kết một nhân viên
             modelBuilder.Entity<NhanVien>()
                 .HasIndex(x => x.MaTk)
                 .IsUnique();
 
-            // Mỗi tài khoản chỉ liên kết một khách hàng
             modelBuilder.Entity<KhachHang>()
                 .HasIndex(x => x.MaTk)
                 .IsUnique();
 
-            // Mỗi khách hàng chỉ có một giỏ hàng
             modelBuilder.Entity<GioHang>()
                 .HasIndex(x => x.MaKh)
                 .IsUnique();
 
-            // Mỗi đơn hàng chỉ có một thanh toán
             modelBuilder.Entity<ThanhToan>()
                 .HasIndex(x => x.MaDh)
                 .IsUnique();
-            // Khóa chính địa chỉ giao hàng
+
             modelBuilder.Entity<DiaChiGiaoHang>()
                 .HasKey(x => x.MaDiaChi);
 
-            // Một khách hàng có nhiều địa chỉ giao hàng
             modelBuilder.Entity<DiaChiGiaoHang>()
                 .HasOne<KhachHang>()
                 .WithMany()

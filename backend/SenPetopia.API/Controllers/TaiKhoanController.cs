@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SenPetopia.API.Data;
@@ -29,30 +30,17 @@ namespace SenPetopia.API.Controllers
             return Ok(new { matKhauMaHoa = hash });
         }
 
-        // ĐĂNG NHẬP
         [HttpPost("dang-nhap")]
-        public async Task<IActionResult> DangNhap(
-            [FromBody] DangNhapRequest request)
+        public async Task<IActionResult> DangNhap([FromBody] DangNhapRequest request)
         {
             var taiKhoan = await _context.TaiKhoans
-                .FirstOrDefaultAsync(x =>
-                    x.TenDangNhap == request.TenDangNhap);
+                .FirstOrDefaultAsync(x => x.TenDangNhap == request.TenDangNhap);
 
             if (taiKhoan == null)
-            {
-                return Unauthorized(new
-                {
-                    message = "Tên đăng nhập hoặc mật khẩu không đúng"
-                });
-            }
+                return Unauthorized(new { message = "Tên đăng nhập hoặc mật khẩu không đúng" });
 
             if (!taiKhoan.TrangThai)
-            {
-                return BadRequest(new
-                {
-                    message = "Tài khoản đã bị khóa"
-                });
-            }
+                return BadRequest(new { message = "Tài khoản đã bị khóa" });
 
             bool hopLe = BCrypt.Net.BCrypt.Verify(
                 request.MatKhau,
@@ -60,14 +48,11 @@ namespace SenPetopia.API.Controllers
             );
 
             if (!hopLe)
-            {
-                return Unauthorized(new
-                {
-                    message = "Tên đăng nhập hoặc mật khẩu không đúng"
-                });
-            }
+                return Unauthorized(new { message = "Tên đăng nhập hoặc mật khẩu không đúng" });
 
-            var khachHang = await _context.KhachHangs.FirstOrDefaultAsync(x => x.MaTk == taiKhoan.MaTk);
+            var khachHang = await _context.KhachHangs
+                .FirstOrDefaultAsync(x => x.MaTk == taiKhoan.MaTk);
+
             return Ok(new
             {
                 message = "Đăng nhập thành công",
@@ -78,7 +63,6 @@ namespace SenPetopia.API.Controllers
             });
         }
 
-        // LẤY THÔNG TIN TÀI KHOẢN
         [HttpGet("thong-tin/{maTk}")]
         public async Task<IActionResult> ThongTin(int maTk)
         {
@@ -99,7 +83,6 @@ namespace SenPetopia.API.Controllers
             });
         }
 
-        // DANH SÁCH TÀI KHOẢN
         [HttpGet("danh-sach")]
         public async Task<IActionResult> DanhSach()
         {
@@ -126,21 +109,14 @@ namespace SenPetopia.API.Controllers
             public string VaiTro { get; set; } = string.Empty;
         }
 
-        // TẠO TÀI KHOẢN
         [HttpPost("tao-moi")]
-        public async Task<IActionResult> TaoMoi(
-            [FromBody] TaoTaiKhoanRequest request)
+        public async Task<IActionResult> TaoMoi([FromBody] TaoTaiKhoanRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.TenDangNhap) ||
                 string.IsNullOrWhiteSpace(request.MatKhau) ||
                 string.IsNullOrWhiteSpace(request.Email) ||
                 string.IsNullOrWhiteSpace(request.VaiTro))
-            {
-                return BadRequest(new
-                {
-                    message = "Vui lòng nhập đầy đủ thông tin"
-                });
-            }
+                return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin" });
 
             bool daTonTai = await _context.TaiKhoans.AnyAsync(
                 x => x.TenDangNhap == request.TenDangNhap ||
@@ -148,12 +124,7 @@ namespace SenPetopia.API.Controllers
             );
 
             if (daTonTai)
-            {
-                return BadRequest(new
-                {
-                    message = "Tên đăng nhập hoặc email đã tồn tại"
-                });
-            }
+                return BadRequest(new { message = "Tên đăng nhập hoặc email đã tồn tại" });
 
             var taiKhoan = new TaiKhoan
             {
@@ -168,12 +139,25 @@ namespace SenPetopia.API.Controllers
             _context.TaiKhoans.Add(taiKhoan);
             await _context.SaveChangesAsync();
 
+            if (request.VaiTro == "KhachHang")
+            {
+                var khachHang = new KhachHang
+                {
+                    MaTk = taiKhoan.MaTk,
+                    HoTen = request.TenDangNhap
+                };
+
+                _context.KhachHangs.Add(khachHang);
+                await _context.SaveChangesAsync();
+            }
+
             return Ok(new
             {
                 message = "Tạo tài khoản thành công",
                 maTk = taiKhoan.MaTk
             });
         }
+
         public class DangKyRequest
         {
             public string TenDangNhap { get; set; } = string.Empty;
@@ -181,28 +165,16 @@ namespace SenPetopia.API.Controllers
             public string Email { get; set; } = string.Empty;
         }
 
-        // ĐĂNG KÝ KHÁCH HÀNG
         [HttpPost("dang-ky")]
-        public async Task<IActionResult> DangKy(
-            [FromBody] DangKyRequest request)
+        public async Task<IActionResult> DangKy([FromBody] DangKyRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.TenDangNhap) ||
                 string.IsNullOrWhiteSpace(request.MatKhau) ||
                 string.IsNullOrWhiteSpace(request.Email))
-            {
-                return BadRequest(new
-                {
-                    message = "Vui lòng nhập đầy đủ thông tin"
-                });
-            }
+                return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin" });
 
             if (request.MatKhau.Length < 6)
-            {
-                return BadRequest(new
-                {
-                    message = "Mật khẩu phải có ít nhất 6 ký tự"
-                });
-            }
+                return BadRequest(new { message = "Mật khẩu phải có ít nhất 6 ký tự" });
 
             bool daTonTai = await _context.TaiKhoans.AnyAsync(
                 x => x.TenDangNhap == request.TenDangNhap ||
@@ -210,12 +182,7 @@ namespace SenPetopia.API.Controllers
             );
 
             if (daTonTai)
-            {
-                return BadRequest(new
-                {
-                    message = "Tên đăng nhập hoặc email đã tồn tại"
-                });
-            }
+                return BadRequest(new { message = "Tên đăng nhập hoặc email đã tồn tại" });
 
             var taiKhoan = new TaiKhoan
             {
@@ -230,13 +197,22 @@ namespace SenPetopia.API.Controllers
             _context.TaiKhoans.Add(taiKhoan);
             await _context.SaveChangesAsync();
 
+            var khachHang = new KhachHang
+            {
+                MaTk = taiKhoan.MaTk,
+                HoTen = request.TenDangNhap
+            };
+
+            _context.KhachHangs.Add(khachHang);
+            await _context.SaveChangesAsync();
+
             return Ok(new
             {
                 message = "Đăng ký tài khoản thành công",
                 maTk = taiKhoan.MaTk
             });
         }
-        // KHÓA / MỞ KHÓA TÀI KHOẢN
+
         [HttpPut("doi-trang-thai/{maTk}")]
         public async Task<IActionResult> DoiTrangThai(int maTk)
         {
@@ -247,7 +223,6 @@ namespace SenPetopia.API.Controllers
                 return NotFound(new { message = "Không tìm thấy tài khoản" });
 
             taiKhoan.TrangThai = !taiKhoan.TrangThai;
-
             await _context.SaveChangesAsync();
 
             return Ok(new
@@ -265,11 +240,8 @@ namespace SenPetopia.API.Controllers
             public string MatKhauMoi { get; set; } = string.Empty;
         }
 
-        // SỬA TÀI KHOẢN
         [HttpPut("sua/{maTk}")]
-        public async Task<IActionResult> SuaTaiKhoan(
-            int maTk,
-            [FromBody] SuaTaiKhoanRequest request)
+        public async Task<IActionResult> SuaTaiKhoan(int maTk, [FromBody] SuaTaiKhoanRequest request)
         {
             var taiKhoan = await _context.TaiKhoans
                 .FirstOrDefaultAsync(x => x.MaTk == maTk);
@@ -280,26 +252,16 @@ namespace SenPetopia.API.Controllers
             if (string.IsNullOrWhiteSpace(request.TenDangNhap) ||
                 string.IsNullOrWhiteSpace(request.Email) ||
                 string.IsNullOrWhiteSpace(request.VaiTro))
-            {
-                return BadRequest(new
-                {
-                    message = "Vui lòng nhập đầy đủ thông tin"
-                });
-            }
+                return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin" });
 
             bool trungThongTin = await _context.TaiKhoans.AnyAsync(
                 x => x.MaTk != maTk &&
-                (x.TenDangNhap == request.TenDangNhap ||
-                 x.Email == request.Email)
+                     (x.TenDangNhap == request.TenDangNhap ||
+                      x.Email == request.Email)
             );
 
             if (trungThongTin)
-            {
-                return BadRequest(new
-                {
-                    message = "Tên đăng nhập hoặc email đã tồn tại"
-                });
-            }
+                return BadRequest(new { message = "Tên đăng nhập hoặc email đã tồn tại" });
 
             taiKhoan.TenDangNhap = request.TenDangNhap;
             taiKhoan.Email = request.Email;
@@ -313,10 +275,7 @@ namespace SenPetopia.API.Controllers
 
             await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Cập nhật tài khoản thành công"
-            });
+            return Ok(new { message = "Cập nhật tài khoản thành công" });
         }
 
         public class DoiMatKhauRequest
@@ -325,11 +284,8 @@ namespace SenPetopia.API.Controllers
             public string MatKhauMoi { get; set; } = string.Empty;
         }
 
-        // ĐỔI MẬT KHẨU
         [HttpPut("doi-mat-khau/{maTk}")]
-        public async Task<IActionResult> DoiMatKhau(
-            int maTk,
-            [FromBody] DoiMatKhauRequest request)
+        public async Task<IActionResult> DoiMatKhau(int maTk, [FromBody] DoiMatKhauRequest request)
         {
             var taiKhoan = await _context.TaiKhoans
                 .FirstOrDefaultAsync(x => x.MaTk == maTk);
@@ -339,32 +295,17 @@ namespace SenPetopia.API.Controllers
 
             if (string.IsNullOrWhiteSpace(request.MatKhauCu) ||
                 string.IsNullOrWhiteSpace(request.MatKhauMoi))
-            {
-                return BadRequest(new
-                {
-                    message = "Vui lòng nhập đầy đủ mật khẩu"
-                });
-            }
+                return BadRequest(new { message = "Vui lòng nhập đầy đủ mật khẩu" });
 
-            if (!BCrypt.Net.BCrypt.Verify(
-                request.MatKhauCu,
-                taiKhoan.MatKhauMaHoa))
-            {
-                return BadRequest(new
-                {
-                    message = "Mật khẩu cũ không chính xác"
-                });
-            }
+            if (!BCrypt.Net.BCrypt.Verify(request.MatKhauCu, taiKhoan.MatKhauMaHoa))
+                return BadRequest(new { message = "Mật khẩu cũ không chính xác" });
 
             taiKhoan.MatKhauMaHoa =
                 BCrypt.Net.BCrypt.HashPassword(request.MatKhauMoi);
 
             await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Đổi mật khẩu thành công"
-            });
+            return Ok(new { message = "Đổi mật khẩu thành công" });
         }
     }
 }

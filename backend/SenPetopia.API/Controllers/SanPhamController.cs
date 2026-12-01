@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SenPetopia.API.Data;
 using SenPetopia.API.Models;
@@ -16,7 +17,6 @@ namespace SenPetopia.API.Controllers
             _context = context;
         }
 
-        // DTO THÊM / SỬA SẢN PHẨM
         public class SanPhamRequest
         {
             public string MaSp { get; set; } = string.Empty;
@@ -27,9 +27,11 @@ namespace SenPetopia.API.Controllers
             public int SoLuongTon { get; set; }
             public string? HinhAnh { get; set; }
             public bool TrangThai { get; set; } = true;
+            public string? LoaiPhuHop { get; set; }
+            public decimal? CanNangPhuHop { get; set; }
+            public int? DoTuoiPhuHop { get; set; }
         }
 
-        // LẤY DANH SÁCH SẢN PHẨM
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -54,7 +56,6 @@ namespace SenPetopia.API.Controllers
             return Ok(products);
         }
 
-        // LẤY CHI TIẾT SẢN PHẨM
         [HttpGet("{maSp}")]
         public async Task<IActionResult> GetById(string maSp)
         {
@@ -62,60 +63,27 @@ namespace SenPetopia.API.Controllers
                 .FirstOrDefaultAsync(x => x.MaSp == maSp);
 
             if (sanPham == null)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy sản phẩm"
-                });
-            }
+                return NotFound(new { message = "Không tìm thấy sản phẩm" });
 
             return Ok(sanPham);
         }
 
-        // THÊM SẢN PHẨM
         [HttpPost]
-        public async Task<IActionResult> Them(
-            [FromBody] SanPhamRequest request)
+        public async Task<IActionResult> Them([FromBody] SanPhamRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.MaSp) ||
                 string.IsNullOrWhiteSpace(request.MaDm) ||
                 string.IsNullOrWhiteSpace(request.TenSp))
-            {
-                return BadRequest(new
-                {
-                    message = "Vui lòng nhập mã sản phẩm, danh mục và tên sản phẩm"
-                });
-            }
+                return BadRequest(new { message = "Vui lòng nhập mã sản phẩm, danh mục và tên sản phẩm" });
 
             if (request.GiaBan < 0 || request.SoLuongTon < 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Giá bán và số lượng tồn không được âm"
-                });
-            }
+                return BadRequest(new { message = "Giá bán và số lượng tồn không được âm" });
 
-            bool maSpTonTai = await _context.SanPhams
-                .AnyAsync(x => x.MaSp == request.MaSp);
+            if (await _context.SanPhams.AnyAsync(x => x.MaSp == request.MaSp))
+                return BadRequest(new { message = "Mã sản phẩm đã tồn tại" });
 
-            if (maSpTonTai)
-            {
-                return BadRequest(new
-                {
-                    message = "Mã sản phẩm đã tồn tại"
-                });
-            }
-
-            bool danhMucTonTai = await _context.DanhMucs
-                .AnyAsync(x => x.MaDm == request.MaDm);
-
-            if (!danhMucTonTai)
-            {
-                return BadRequest(new
-                {
-                    message = "Danh mục không tồn tại"
-                });
-            }
+            if (!await _context.DanhMucs.AnyAsync(x => x.MaDm == request.MaDm))
+                return BadRequest(new { message = "Danh mục không tồn tại" });
 
             var sanPham = new SanPham
             {
@@ -133,57 +101,27 @@ namespace SenPetopia.API.Controllers
             _context.SanPhams.Add(sanPham);
             await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Thêm sản phẩm thành công",
-                maSp = sanPham.MaSp
-            });
+            return Ok(new { message = "Thêm sản phẩm thành công", maSp = sanPham.MaSp });
         }
 
-        // SỬA SẢN PHẨM
         [HttpPut("{maSp}")]
-        public async Task<IActionResult> Sua(
-            string maSp,
-            [FromBody] SanPhamRequest request)
+        public async Task<IActionResult> Sua(string maSp, [FromBody] SanPhamRequest request)
         {
             var sanPham = await _context.SanPhams
                 .FirstOrDefaultAsync(x => x.MaSp == maSp);
 
             if (sanPham == null)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy sản phẩm"
-                });
-            }
+                return NotFound(new { message = "Không tìm thấy sản phẩm" });
 
             if (string.IsNullOrWhiteSpace(request.MaDm) ||
                 string.IsNullOrWhiteSpace(request.TenSp))
-            {
-                return BadRequest(new
-                {
-                    message = "Vui lòng nhập danh mục và tên sản phẩm"
-                });
-            }
+                return BadRequest(new { message = "Vui lòng nhập danh mục và tên sản phẩm" });
 
             if (request.GiaBan < 0 || request.SoLuongTon < 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Giá bán và số lượng tồn không được âm"
-                });
-            }
+                return BadRequest(new { message = "Giá bán và số lượng tồn không được âm" });
 
-            bool danhMucTonTai = await _context.DanhMucs
-                .AnyAsync(x => x.MaDm == request.MaDm);
-
-            if (!danhMucTonTai)
-            {
-                return BadRequest(new
-                {
-                    message = "Danh mục không tồn tại"
-                });
-            }
+            if (!await _context.DanhMucs.AnyAsync(x => x.MaDm == request.MaDm))
+                return BadRequest(new { message = "Danh mục không tồn tại" });
 
             sanPham.MaDm = request.MaDm;
             sanPham.TenSp = request.TenSp;
@@ -192,16 +130,13 @@ namespace SenPetopia.API.Controllers
             sanPham.SoLuongTon = request.SoLuongTon;
             sanPham.HinhAnh = request.HinhAnh;
             sanPham.TrangThai = request.TrangThai;
+           
 
             await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Cập nhật sản phẩm thành công"
-            });
+            return Ok(new { message = "Cập nhật sản phẩm thành công" });
         }
 
-        // XÓA SẢN PHẨM
         [HttpDelete("{maSp}")]
         public async Task<IActionResult> Xoa(string maSp)
         {
@@ -209,20 +144,12 @@ namespace SenPetopia.API.Controllers
                 .FirstOrDefaultAsync(x => x.MaSp == maSp);
 
             if (sanPham == null)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy sản phẩm"
-                });
-            }
+                return NotFound(new { message = "Không tìm thấy sản phẩm" });
 
             _context.SanPhams.Remove(sanPham);
             await _context.SaveChangesAsync();
 
-            return Ok(new
-            {
-                message = "Xóa sản phẩm thành công"
-            });
+            return Ok(new { message = "Xóa sản phẩm thành công" });
         }
     }
 }
