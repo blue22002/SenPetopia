@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from 'react'
 
-const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
+//const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
+const API_URL = 'http://localhost:5181/api/SanPham'
 
 const money = (n) => Number(n).toLocaleString('vi-VN') + '₫'
 
@@ -9,9 +10,10 @@ export default function ProductManagement({ onBack }) {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [tenSP, setTenSP] = useState('')
-  const [danhMuc, setDanhMuc] = useState('Thức ăn')
+  const [danhMuc, setDanhMuc] = useState('DM001')
   const [giaBan, setGiaBan] = useState('')
   const [soLuongTon, setSoLuongTon] = useState('')
+  const [sanPhamDangSua, setSanPhamDangSua] = useState(null)
 
   const loadProducts = async () => {
     try {
@@ -31,31 +33,43 @@ export default function ProductManagement({ onBack }) {
   }, [])
 
   const addProduct = async (e) => {
-    e.preventDefault()
+  e.preventDefault()
 
-    try {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tenSP,
-          danhMuc,
-          giaBan: Number(giaBan),
-          soLuongTon: Number(soLuongTon)
-        })
+  try {
+    const url = sanPhamDangSua
+      ? `${API_URL}/${sanPhamDangSua.maSP}`
+      : API_URL
+
+    const method = sanPhamDangSua ? 'PUT' : 'POST'
+
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        maSp: sanPhamDangSua ? sanPhamDangSua.maSP : 'SP' + Date.now(),
+        maDm: danhMuc,
+        tenSp: tenSP,
+        giaBan: Number(giaBan),
+        soLuongTon: Number(soLuongTon),
+        trangThai: true
       })
+    })
 
-      if (!res.ok) throw new Error()
+    if (!res.ok) throw new Error()
 
-      alert('Thêm sản phẩm thành công!')
-      setTenSP('')
-      setGiaBan('')
-      setSoLuongTon('')
-      loadProducts()
-    } catch {
-      alert('Không thể thêm sản phẩm')
-    }
+    alert(sanPhamDangSua ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!')
+
+    setTenSP('')
+    setGiaBan('')
+    setSoLuongTon('')
+    setDanhMuc('DM001')
+    setSanPhamDangSua(null)
+
+    loadProducts()
+  } catch {
+    alert(sanPhamDangSua ? 'Không thể cập nhật sản phẩm' : 'Không thể thêm sản phẩm')
   }
+}
 
   const deleteProduct = async (id) => {
     if (!window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) return
@@ -73,6 +87,13 @@ export default function ProductManagement({ onBack }) {
       alert('Không thể xóa sản phẩm')
     }
   }
+  const editProduct = (p) => {
+  setSanPhamDangSua(p)
+  setTenSP(p.tenSP)
+  setDanhMuc(p.maDM)
+  setGiaBan(p.giaBan)
+  setSoLuongTon(p.soLuongTon)
+}
 
   return (
     <div className="management-page">
@@ -95,16 +116,13 @@ export default function ProductManagement({ onBack }) {
           />
 
           <select
-            value={danhMuc}
-            onChange={e => setDanhMuc(e.target.value)}
-          >
-            <option>Thức ăn</option>
-            <option>Đồ chơi</option>
-            <option>Quần áo</option>
-            <option>Phụ kiện</option>
-            <option>Vệ sinh & chăm sóc</option>
-          </select>
-
+          value={danhMuc}
+          onChange={e => setDanhMuc(e.target.value)}>
+          <option value="DM001">Thức ăn</option>
+          <option value="DM002">Đồ chơi</option>
+          <option value="DM003">Phụ kiện</option>
+          <option value="DM004">Vệ sinh</option>
+        </select>
           <input
             type="number"
             placeholder="Giá bán"
@@ -124,7 +142,7 @@ export default function ProductManagement({ onBack }) {
           />
 
           <button type="submit" className="add-product-btn">
-            + Thêm sản phẩm
+            {sanPhamDangSua ? 'Cập nhật sản phẩm' : '+ Thêm sản phẩm'}
           </button>
         </form>
       </section>
@@ -156,14 +174,21 @@ export default function ProductManagement({ onBack }) {
                     <td>{p.danhMuc}</td>
                     <td>{money(p.giaBan)}</td>
                     <td>{p.soLuongTon}</td>
-                    <td>
-                      <button
-                        className="delete-btn"
-                        onClick={() => deleteProduct(p.maSP)}
-                      >
-                        Xóa
-                      </button>
-                    </td>
+                  <td>
+                  <button
+                    className="edit-btn"
+                    onClick={() => editProduct(p)}
+                  >
+                    Sửa
+                  </button>
+
+                  <button
+                    className="delete-btn"
+                    onClick={() => deleteProduct(p.maSP)}
+                  >
+                    Xóa
+                  </button>
+                </td>
                   </tr>
                 ))}
               </tbody>
