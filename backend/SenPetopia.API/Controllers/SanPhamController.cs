@@ -1,11 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SenPetopia.API.Data;
+using SenPetopia.API.Models;
 
 namespace SenPetopia.API.Controllers
 {
-    [ApiController]
     [Route("api/[controller]")]
+    [ApiController]
     public class SanPhamController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -15,35 +16,213 @@ namespace SenPetopia.API.Controllers
             _context = context;
         }
 
+        // DTO THÊM / SỬA SẢN PHẨM
+        public class SanPhamRequest
+        {
+            public string MaSp { get; set; } = string.Empty;
+            public string MaDm { get; set; } = string.Empty;
+            public string TenSp { get; set; } = string.Empty;
+            public string? MoTa { get; set; }
+            public decimal GiaBan { get; set; }
+            public int SoLuongTon { get; set; }
+            public string? HinhAnh { get; set; }
+            public bool TrangThai { get; set; } = true;
+        }
+
+        // LẤY DANH SÁCH SẢN PHẨM
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var sanPhams = await _context.SanPham.ToListAsync();
-            return Ok(sanPhams);
+            var products = await (
+                from sp in _context.SanPhams
+                join dm in _context.DanhMucs
+                    on sp.MaDm equals dm.MaDm
+                select new
+                {
+                    maSP = sp.MaSp,
+                    maDM = sp.MaDm,
+                    tenSP = sp.TenSp,
+                    danhMuc = dm.TenDanhMuc,
+                    giaBan = sp.GiaBan,
+                    soLuongTon = sp.SoLuongTon,
+                    hinhAnh = sp.HinhAnh,
+                    moTa = sp.MoTa,
+                    trangThai = sp.TrangThai
+                }
+            ).ToListAsync();
+
+            return Ok(products);
         }
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] Models.SanPham sanPham)
+
+        // LẤY CHI TIẾT SẢN PHẨM
+        [HttpGet("{maSp}")]
+        public async Task<IActionResult> GetById(string maSp)
         {
-            _context.SanPham.Add(sanPham);
-            await _context.SaveChangesAsync();
+            var sanPham = await _context.SanPhams
+                .FirstOrDefaultAsync(x => x.MaSp == maSp);
+
+            if (sanPham == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy sản phẩm"
+                });
+            }
 
             return Ok(sanPham);
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        // THÊM SẢN PHẨM
+        [HttpPost]
+        public async Task<IActionResult> Them(
+            [FromBody] SanPhamRequest request)
         {
-            var sanPham = await _context.SanPham.FindAsync(id);
+            if (string.IsNullOrWhiteSpace(request.MaSp) ||
+                string.IsNullOrWhiteSpace(request.MaDm) ||
+                string.IsNullOrWhiteSpace(request.TenSp))
+            {
+                return BadRequest(new
+                {
+                    message = "Vui lòng nhập mã sản phẩm, danh mục và tên sản phẩm"
+                });
+            }
+
+            if (request.GiaBan < 0 || request.SoLuongTon < 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Giá bán và số lượng tồn không được âm"
+                });
+            }
+
+            bool maSpTonTai = await _context.SanPhams
+                .AnyAsync(x => x.MaSp == request.MaSp);
+
+            if (maSpTonTai)
+            {
+                return BadRequest(new
+                {
+                    message = "Mã sản phẩm đã tồn tại"
+                });
+            }
+
+            bool danhMucTonTai = await _context.DanhMucs
+                .AnyAsync(x => x.MaDm == request.MaDm);
+
+            if (!danhMucTonTai)
+            {
+                return BadRequest(new
+                {
+                    message = "Danh mục không tồn tại"
+                });
+            }
+
+            var sanPham = new SanPham
+            {
+                MaSp = request.MaSp,
+                MaDm = request.MaDm,
+                TenSp = request.TenSp,
+                MoTa = request.MoTa,
+                GiaBan = request.GiaBan,
+                SoLuongTon = request.SoLuongTon,
+                HinhAnh = request.HinhAnh,
+                TrangThai = request.TrangThai,
+                NgayTao = DateTime.UtcNow
+            };
+
+            _context.SanPhams.Add(sanPham);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Thêm sản phẩm thành công",
+                maSp = sanPham.MaSp
+            });
+        }
+
+        // SỬA SẢN PHẨM
+        [HttpPut("{maSp}")]
+        public async Task<IActionResult> Sua(
+            string maSp,
+            [FromBody] SanPhamRequest request)
+        {
+            var sanPham = await _context.SanPhams
+                .FirstOrDefaultAsync(x => x.MaSp == maSp);
 
             if (sanPham == null)
             {
-                return NotFound(new { message = "Không tìm thấy sản phẩm" });
+                return NotFound(new
+                {
+                    message = "Không tìm thấy sản phẩm"
+                });
             }
 
-            _context.SanPham.Remove(sanPham);
+            if (string.IsNullOrWhiteSpace(request.MaDm) ||
+                string.IsNullOrWhiteSpace(request.TenSp))
+            {
+                return BadRequest(new
+                {
+                    message = "Vui lòng nhập danh mục và tên sản phẩm"
+                });
+            }
+
+            if (request.GiaBan < 0 || request.SoLuongTon < 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Giá bán và số lượng tồn không được âm"
+                });
+            }
+
+            bool danhMucTonTai = await _context.DanhMucs
+                .AnyAsync(x => x.MaDm == request.MaDm);
+
+            if (!danhMucTonTai)
+            {
+                return BadRequest(new
+                {
+                    message = "Danh mục không tồn tại"
+                });
+            }
+
+            sanPham.MaDm = request.MaDm;
+            sanPham.TenSp = request.TenSp;
+            sanPham.MoTa = request.MoTa;
+            sanPham.GiaBan = request.GiaBan;
+            sanPham.SoLuongTon = request.SoLuongTon;
+            sanPham.HinhAnh = request.HinhAnh;
+            sanPham.TrangThai = request.TrangThai;
+
             await _context.SaveChangesAsync();
 
-            return Ok(new { message = "Xóa sản phẩm thành công" });
+            return Ok(new
+            {
+                message = "Cập nhật sản phẩm thành công"
+            });
+        }
+
+        // XÓA SẢN PHẨM
+        [HttpDelete("{maSp}")]
+        public async Task<IActionResult> Xoa(string maSp)
+        {
+            var sanPham = await _context.SanPhams
+                .FirstOrDefaultAsync(x => x.MaSp == maSp);
+
+            if (sanPham == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy sản phẩm"
+                });
+            }
+
+            _context.SanPhams.Remove(sanPham);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Xóa sản phẩm thành công"
+            });
         }
     }
 }
