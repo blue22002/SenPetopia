@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-const LOGIN_API = 'http://localhost:5181/api/TaiKhoan/dang-nhap'
+const LOGIN_API = 'https://senpetopia-api.onrender.com/api/TaiKhoan/dang-nhap'
 
 export default function Login() {
   const [cheDo, setCheDo] = useState('login')
@@ -42,9 +42,9 @@ export default function Login() {
       localStorage.setItem('taiKhoan', JSON.stringify(data))
 
       if (data.vaiTro === 'QuanTriVien') {
-        navigate('/admin')
+        navigate('/')
       } else if (data.vaiTro === 'KhachHang') {
-        navigate('/khach-hang')
+        navigate('/')
       } else {
         setError('Tài khoản chưa được hỗ trợ truy cập giao diện này')
       }
@@ -68,7 +68,7 @@ export default function Login() {
 
     try {
       const response = await fetch(
-        'http://localhost:5181/api/TaiKhoan/dang-ky',
+        'https://senpetopia-api.onrender.com/api/TaiKhoan/dang-ky',
         {
           method: 'POST',
           headers: {

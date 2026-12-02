@@ -143,6 +143,7 @@ namespace SenPetopia.API.Controllers
             {
                 var khachHang = new KhachHang
                 {
+                    MaKh = "KH" + taiKhoan.MaTk.ToString("D3"),
                     MaTk = taiKhoan.MaTk,
                     HoTen = request.TenDangNhap
                 };
@@ -199,6 +200,7 @@ namespace SenPetopia.API.Controllers
 
             var khachHang = new KhachHang
             {
+                MaKh = "KH" + taiKhoan.MaTk.ToString("D3"),
                 MaTk = taiKhoan.MaTk,
                 HoTen = request.TenDangNhap
             };

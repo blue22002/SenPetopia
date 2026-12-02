@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-const API_URL = 'http://localhost:5181/api/TaiKhoan'
+const API_URL = 'https://senpetopia-api.onrender.com/api/TaiKhoan'
+const DIA_CHI_API = 'https://senpetopia-api.onrender.com/api/DiaChiGiaoHang'
 
 export default function ThongTinCaNhan() {
   const navigate = useNavigate()
@@ -18,22 +19,98 @@ export default function ThongTinCaNhan() {
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [maKh, setMaKh] = useState('')
+  const [danhSachDiaChi, setDanhSachDiaChi] = useState([])
+  const [hoTenNguoiNhan, setHoTenNguoiNhan] = useState('')
+  const [sdtNguoiNhan, setSdtNguoiNhan] = useState('')
+  const [diaChiChiTiet, setDiaChiChiTiet] = useState('')
 
-  useEffect(() => {
+  const taiDanhSachDiaChi = async (idKhachHang) => {
+  const res = await fetch(
+    `${DIA_CHI_API}/khach-hang/${idKhachHang}`
+  )
+
+  if (!res.ok) {
+    throw new Error('Không thể tải danh sách địa chỉ.')
+  }
+
+  const data = await res.json()
+  setDanhSachDiaChi(data)
+}
+ 
+const themDiaChi = async (e) => {
+  e.preventDefault()
+
+  try {
+    const res = await fetch(DIA_CHI_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        maKh,
+        hoTenNguoiNhan,
+        sdtNguoiNhan,
+        diaChiChiTiet,
+        laMacDinh: danhSachDiaChi.length === 0
+      })
+    })
+
+    if (!res.ok) {
+      throw new Error('Thêm địa chỉ thất bại.')
+    }
+
+    alert('Thêm địa chỉ thành công!')
+
+    setHoTenNguoiNhan('')
+    setSdtNguoiNhan('')
+    setDiaChiChiTiet('')
+
+    await taiDanhSachDiaChi(maKh)
+  } catch (err) {
+    alert(err.message)
+  }
+}
+ 
+useEffect(() => {
+  const khoiTao = async () => {
     if (!taiKhoan) {
       navigate('/dang-nhap')
       return
     }
 
-    fetch(`${API_URL}/thong-tin/${taiKhoan.maTk}`)
-      .then(res => {
-        if (!res.ok) throw new Error()
-        return res.json()
-      })
-      .then(data => setThongTin(data))
-      .catch(() => setError('Không thể tải thông tin tài khoản.'))
-      .finally(() => setLoading(false))
-  }, [])
+    try {
+      const res = await fetch(`${API_URL}/thong-tin/${taiKhoan.maTk}`)
+
+      if (!res.ok) throw new Error()
+
+      const data = await res.json()
+      setThongTin(data)
+
+      if (taiKhoan.vaiTro === 'KhachHang') {
+        const resKh = await fetch(
+          `https://senpetopia-api.onrender.com/api/KhachHang/theo-tai-khoan/${taiKhoan.maTk}`
+        )
+
+        if (!resKh.ok) {
+          throw new Error('Không tìm thấy thông tin khách hàng.')
+        }
+
+        const dataKh = await resKh.json()
+        setMaKh(dataKh.maKh)
+
+        await taiDanhSachDiaChi(dataKh.maKh)
+      }
+    } catch (err) {
+      setError(err.message || 'Không thể tải thông tin tài khoản.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  khoiTao()
+}, [])
+
 
   const doiMatKhau = async (e) => {
     e.preventDefault()
@@ -91,7 +168,7 @@ export default function ThongTinCaNhan() {
 
         <button
           className="profile-back-btn"
-          onClick={() => navigate('/khach-hang')}
+          onClick={() => navigate('/')}
         >
           ← Quay lại cửa hàng
         </button>
@@ -135,6 +212,93 @@ export default function ThongTinCaNhan() {
             </div>
           </div>
         )}
+
+{taiKhoan?.vaiTro === 'KhachHang' && (
+  <div className="profile-address">
+    <h2>Địa chỉ giao hàng</h2>
+    <p>Quản lý địa chỉ nhận hàng của bạn</p>
+
+    <form onSubmit={themDiaChi}>
+      <input
+        type="text"
+        placeholder="Họ tên người nhận"
+        value={hoTenNguoiNhan}
+        onChange={e => setHoTenNguoiNhan(e.target.value)}
+        required
+      />
+
+      <input
+        type="tel"
+        placeholder="Số điện thoại người nhận"
+        value={sdtNguoiNhan}
+        onChange={e => setSdtNguoiNhan(e.target.value)}
+        required
+      />
+
+      <textarea
+        placeholder="Địa chỉ chi tiết"
+        value={diaChiChiTiet}
+        onChange={e => setDiaChiChiTiet(e.target.value)}
+        required
+      />
+
+      <button type="submit">
+        + Thêm địa chỉ
+      </button>
+    </form>
+  </div>
+)}
+
+{taiKhoan?.vaiTro === 'KhachHang' && (
+  <div className="profile-address-list">
+    <h3>Địa chỉ đã lưu</h3>
+
+    {danhSachDiaChi.length === 0 ? (
+      <p>Bạn chưa có địa chỉ giao hàng nào.</p>
+    ) : (
+      danhSachDiaChi.map(dc => (
+        <div className="profile-address-item" key={dc.maDiaChi}>
+          <div>
+            <strong>{dc.hoTenNguoiNhan}</strong>
+            <p>{dc.sdtNguoiNhan}</p>
+            <p>{dc.diaChiChiTiet}</p>
+
+            {dc.laMacDinh && (
+              <span className="address-default">
+                Địa chỉ mặc định
+              </span>
+            )}
+          </div>
+
+          {!dc.laMacDinh && (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await fetch(
+                    `${DIA_CHI_API}/mac-dinh/${dc.maDiaChi}`,
+                    { method: 'PUT' }
+                  )
+
+                  if (!res.ok) {
+                    throw new Error('Không thể đặt địa chỉ mặc định.')
+                  }
+
+                  await taiDanhSachDiaChi(maKh)
+                  alert('Đã đặt địa chỉ mặc định!')
+                } catch (err) {
+                  alert(err.message)
+                }
+              }}
+            >
+              Đặt mặc định
+            </button>
+          )}
+        </div>
+      ))
+    )}
+  </div>
+)}
 
         <div className="profile-password">
           <h2>Đổi mật khẩu</h2>

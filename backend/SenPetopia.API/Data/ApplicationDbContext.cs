@@ -33,6 +33,11 @@ namespace SenPetopia.API.Data
             modelBuilder.Entity<ChiTietDonHang>()
                 .HasKey(x => new { x.MaDh, x.MaSp });
 
+            modelBuilder.Entity<ChiTietDonHang>()
+                .HasOne<DonHang>()
+                .WithMany()
+                .HasForeignKey(x => x.MaDh);
+
             modelBuilder.Entity<NhanVien>()
                 .HasIndex(x => x.MaTk)
                 .IsUnique();

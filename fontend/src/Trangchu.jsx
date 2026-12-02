@@ -2,8 +2,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-// API sản phẩm
-const API_URL = 'http://localhost:5181/api/SanPham'
+// API
+const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
+const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
+const GIO_HANG_API = 'https://senpetopia-api.onrender.com/api/GioHang'
 
 const CATEGORIES = [
   { icon: '🥣', name: 'Thức ăn', description: 'Dinh dưỡng mỗi ngày' },
@@ -30,6 +32,11 @@ export default function Trangchu() {
   const [category, setCategory] = useState('Tất cả')
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // Thông tin giỏ hàng
+  const [maKh, setMaKh] = useState(null)
+  const [cartCount, setCartCount] = useState(0)
+
+  // Lấy danh sách sản phẩm
   useEffect(() => {
     fetch(API_URL)
       .then((response) => {
@@ -43,6 +50,34 @@ export default function Trangchu() {
       .finally(() => setLoading(false))
   }, [])
 
+  // Lấy mã khách hàng và số lượng giỏ hàng
+  useEffect(() => {
+    if (!taiKhoan?.maTk || taiKhoan.vaiTro !== 'KhachHang') return
+
+    fetch(`${KHACH_HANG_API}/theo-tai-khoan/${taiKhoan.maTk}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Không tìm thấy khách hàng')
+        return res.json()
+      })
+      .then((data) => {
+        setMaKh(data.maKh)
+
+        return fetch(`${GIO_HANG_API}/${data.maKh}`)
+      })
+      .then((res) => {
+        if (!res.ok) throw new Error('Không thể tải giỏ hàng')
+        return res.json()
+      })
+      .then((data) => {
+        setCartCount(
+          data.reduce((sum, item) => sum + item.soLuong, 0)
+        )
+      })
+      .catch((err) => {
+        console.error('Lỗi tải giỏ hàng:', err)
+      })
+  }, [])
+
   if (!taiKhoan) {
     navigate('/dang-nhap')
     return null
@@ -51,6 +86,41 @@ export default function Trangchu() {
   const dangXuat = () => {
     localStorage.removeItem('taiKhoan')
     navigate('/dang-nhap')
+  }
+
+  // Thêm sản phẩm vào giỏ hàng
+  const themVaoGioHang = async (maSp) => {
+    if (!maKh) {
+      alert('Không tìm thấy thông tin khách hàng!')
+      return
+    }
+
+    try {
+      const response = await fetch(`${GIO_HANG_API}/them`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          maKh: maKh,
+          maSp: maSp,
+          soLuong: 1
+        })
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        alert(data.message || 'Thêm vào giỏ hàng thất bại!')
+        return
+      }
+
+      setCartCount((prev) => prev + 1)
+      alert('Đã thêm sản phẩm vào giỏ hàng!')
+    } catch (error) {
+      console.error('Lỗi thêm giỏ hàng:', error)
+      alert('Không thể kết nối đến máy chủ!')
+    }
   }
 
   const filteredProducts = products.filter((p) => {
@@ -217,9 +287,9 @@ export default function Trangchu() {
 
                     <button onClick={() => {
                       setMenuOpen(false)
-                      alert('Chức năng giỏ hàng sẽ được bổ sung sau!')
+                      navigate('/gio-hang')
                     }}>
-                      🛒 Giỏ hàng
+                      🛒 Giỏ hàng ({cartCount})
                     </button>
                   </>
                 )}
@@ -431,9 +501,7 @@ export default function Trangchu() {
 
                         <button
                           disabled={p.soLuongTon <= 0}
-                          onClick={() =>
-                            alert('Chức năng giỏ hàng sẽ được bổ sung sau!')
-                          }
+                          onClick={() => themVaoGioHang(p.maSP)}
                         >
                           {p.soLuongTon > 0
                             ? 'Mua ngay →'

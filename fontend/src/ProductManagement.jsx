@@ -1,8 +1,8 @@
 
 import { useEffect, useState } from 'react'
 
-//const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
-const API_URL = 'http://localhost:5181/api/SanPham'
+const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
+//const API_URL = 'http://localhost:5181/api/SanPham'
 
 const money = (n) => Number(n).toLocaleString('vi-VN') + '₫'
 

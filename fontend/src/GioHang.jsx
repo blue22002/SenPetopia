@@ -56,41 +56,53 @@ export default function GioHang() {
     khoiTao()
   }, [])
 
-  const capNhatSoLuong = async (item, soLuongMoi) => {
-    if (soLuongMoi < 1) return
+  
+const capNhatSoLuong = async (item, soLuongMoi) => {
+  if (soLuongMoi < 1) return
 
-    try {
-      const res = await fetch(`${API_URL}/cap-nhat/${item.maGh}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ soLuong: soLuongMoi })
-      })
+  try {
+    const res = await fetch(`${API_URL}/cap-nhat/${item.maGh}/${item.maSp}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ soLuong: soLuongMoi })
+    })
 
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message)
+    const text = await res.text()
+    const data = text ? JSON.parse(text) : {}
 
-      await taiGioHang(maKh)
-    } catch (err) {
-      alert(err.message || 'Không thể cập nhật số lượng.')
+    if (!res.ok) {
+      throw new Error(data.message || 'Không thể cập nhật số lượng.')
     }
+
+    await taiGioHang(maKh)
+  } catch (err) {
+    alert(err.message || 'Không thể cập nhật số lượng.')
   }
+}
 
-  const xoaSanPham = async (maGh) => {
-    if (!window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) return
 
-    try {
-      const res = await fetch(`${API_URL}/xoa/${maGh}`, {
-        method: 'DELETE'
-      })
+  
+const xoaSanPham = async (maGh, maSp) => {
+  if (!window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) return
 
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message)
+  try {
+    const res = await fetch(`${API_URL}/xoa/${maGh}/${maSp}`, {
+      method: 'DELETE'
+    })
 
-      await taiGioHang(maKh)
-    } catch (err) {
-      alert(err.message || 'Không thể xóa sản phẩm.')
+    const text = await res.text()
+    const data = text ? JSON.parse(text) : {}
+
+    if (!res.ok) {
+      throw new Error(data.message || 'Không thể xóa sản phẩm.')
     }
+
+    await taiGioHang(maKh)
+  } catch (err) {
+    alert(err.message || 'Không thể xóa sản phẩm.')
   }
+}
+
 
   // Thanh toán giỏ hàng
   const thanhToan = async () => {
@@ -135,7 +147,7 @@ export default function GioHang() {
       <div className="cart-container">
         <button
           className="cart-back-btn"
-          onClick={() => navigate('/khach-hang')}
+          onClick={() => navigate('/')}
         >
           ← Tiếp tục mua sắm
         </button>
@@ -150,7 +162,7 @@ export default function GioHang() {
             <span>🛒</span>
             <h2>Giỏ hàng đang trống</h2>
             <p>Hãy khám phá và chọn sản phẩm cho bé cưng nhé!</p>
-            <button onClick={() => navigate('/khach-hang')}>
+            <button onClick={() => navigate('/')}>
               Khám phá cửa hàng
             </button>
           </div>
@@ -202,7 +214,7 @@ export default function GioHang() {
                       <td>
                         <button
                           className="cart-delete-btn"
-                          onClick={() => xoaSanPham(item.maGh)}
+                          onClick={() => xoaSanPham(item.maGh, item.maSp)}
                         >
                           Xóa
                         </button>

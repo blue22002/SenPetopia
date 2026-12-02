@@ -1725,3 +1725,336 @@ select {
   background: #cc8520;
   transform: translateY(-1px);
 }
+
+/* =====================================
+   GIỎ HÀNG
+===================================== */
+
+.cart-page {
+  min-height: 100vh;
+  background: #fffaf4;
+  padding: 50px 20px;
+  color: #49372d;
+}
+
+.cart-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 35px;
+  border-radius: 18px;
+  box-shadow: 0 5px 25px rgba(73, 55, 45, 0.08);
+}
+
+.cart-back-btn {
+  border: none;
+  background: transparent;
+  color: #9b6b45;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+
+.cart-container h1 {
+  font-size: 30px;
+  margin: 5px 0 10px;
+  color: #49372d;
+}
+
+.cart-container > p {
+  color: #99877b;
+  margin-bottom: 30px;
+}
+
+.cart-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cart-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.cart-table th {
+  background: #fff1e3;
+  color: #79563e;
+  padding: 17px 15px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.cart-table td {
+  padding: 20px 15px;
+  border-bottom: 1px solid #f1e8df;
+  font-size: 14px;
+}
+
+.cart-table tbody tr:hover {
+  background: #fffaf5;
+}
+
+.cart-quantity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cart-quantity button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e8cdb5;
+  border-radius: 8px;
+  background: #fff8f0;
+  color: #79563e;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.cart-quantity button:hover:not(:disabled) {
+  background: #e9a66f;
+  color: white;
+}
+
+.cart-quantity button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cart-delete-btn {
+  border: none;
+  background: #fff0ed;
+  color: #d66b57;
+  padding: 8px 13px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.cart-delete-btn:hover {
+  background: #d66b57;
+  color: white;
+}
+
+.cart-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 25px;
+  margin-top: 30px;
+  padding: 20px;
+  background: #fff8f0;
+  border-radius: 12px;
+}
+
+.cart-total span {
+  font-weight: 600;
+}
+
+.cart-total strong {
+  color: #d98248;
+  font-size: 25px;
+}
+
+.cart-checkout {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.cart-checkout button,
+.cart-empty button {
+  border: none;
+  background: #d98248;
+  color: white;
+  padding: 13px 30px;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cart-checkout button:hover,
+.cart-empty button:hover {
+  background: #bd6d38;
+}
+
+.cart-checkout button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cart-empty {
+  text-align: center;
+  padding: 65px 20px;
+}
+
+.cart-empty span {
+  font-size: 55px;
+}
+
+.cart-empty h2 {
+  color: #49372d;
+  margin: 15px 0 10px;
+}
+
+.cart-empty p {
+  color: #99877b;
+  margin-bottom: 25px;
+}
+
+.cart-error {
+  color: #d9534f;
+  background: #fff0ed;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .cart-page {
+    padding: 20px 12px;
+  }
+
+  .cart-container {
+    padding: 20px 14px;
+  }
+
+  .cart-container h1 {
+    font-size: 24px;
+  }
+
+  .cart-total {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cart-total strong {
+    font-size: 21px;
+  }
+}
+
+/* =====================================
+   ĐỊA CHỈ GIAO HÀNG
+===================================== */
+
+.profile-address,
+.profile-address-list {
+  margin-top: 30px;
+  padding: 25px;
+  background: #fffaf4;
+  border: 1px solid #f1e3d5;
+  border-radius: 14px;
+}
+
+.profile-address h2,
+.profile-address-list h3 {
+  color: #49372d;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.profile-address > p {
+  color: #99877b;
+  margin-bottom: 20px;
+}
+
+.profile-address form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-address input,
+.profile-address textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e8d7c7;
+  border-radius: 9px;
+  outline: none;
+  background: white;
+  color: #49372d;
+}
+
+.profile-address textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+
+.profile-address input:focus,
+.profile-address textarea:focus {
+  border-color: #d98248;
+}
+
+.profile-address form button {
+  align-self: flex-start;
+  padding: 12px 24px;
+  background: #d98248;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-address form button:hover {
+  background: #bd6d38;
+}
+
+.profile-address-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px;
+  margin-top: 15px;
+  background: white;
+  border: 1px solid #f0e4d9;
+  border-radius: 10px;
+}
+
+.profile-address-item strong {
+  color: #49372d;
+}
+
+.profile-address-item p {
+  color: #78675b;
+  margin: 7px 0;
+}
+
+.profile-address-item button {
+  flex-shrink: 0;
+  padding: 10px 15px;
+  border: 1px solid #d98248;
+  border-radius: 8px;
+  background: white;
+  color: #bd6d38;
+  cursor: pointer;
+}
+
+.profile-address-item button:hover {
+  background: #d98248;
+  color: white;
+}
+
+.address-default {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 5px 10px;
+  background: #e8f4e8;
+  color: #39834a;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .profile-address,
+  .profile-address-list {
+    padding: 16px;
+  }
+
+  .profile-address-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
