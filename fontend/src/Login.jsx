@@ -41,7 +41,7 @@ export default function Login() {
 
       localStorage.setItem('taiKhoan', JSON.stringify(data))
 
-      if (data.vaiTro === 'QuanTriVien') {
+      if (data.vaiTro === 'Admin') {
         navigate('/')
       } else if (data.vaiTro === 'KhachHang') {
         navigate('/')
