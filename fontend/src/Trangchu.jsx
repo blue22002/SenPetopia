@@ -279,11 +279,11 @@ export default function Trangchu() {
                 {vaiTro === 'KhachHang' && (
                   <>
                     <button onClick={() => {
-                      setMenuOpen(false)
-                      alert('Chức năng đơn hàng sẽ được bổ sung sau!')
-                    }}>
-                      📦 Đơn hàng của tôi
-                    </button>
+                    setMenuOpen(false)
+                    navigate('/don-hang')
+                  }}>
+                    📦 Đơn hàng của tôi
+                  </button>
 
                     <button onClick={() => {
                       setMenuOpen(false)
