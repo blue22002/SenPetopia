@@ -9,6 +9,7 @@ import AccountManagement from './AccountManagement'
 import ThongTinCaNhan from './ThongTinCaNhan'
 import GioHang from './GioHang'
 import DonHang from './DonHang'
+import DonHangAdmin from './DonHangAdmin'
 export default function App() {
   const navigate = useNavigate()
 
@@ -52,7 +53,14 @@ export default function App() {
           <ProductManagement onBack={() => navigate('/admin')} />
         }
       />
+      {/* Quản lý đơn hàng */}
+      <Route
+        path="/quan-ly-don-hang"
+        element={
+          <DonHangAdmin onBack={() => navigate('/admin')} />
+        }
+      />
     </Routes>
-    
+      
   )
 }

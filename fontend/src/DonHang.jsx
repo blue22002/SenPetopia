@@ -9,9 +9,9 @@ const money = (n) =>
 
 const trangThaiDonHang = {
   ChoXacNhan: 'Chờ xác nhận',
-  DaXacNhan: 'Đã xác nhận',
+  DangXuLy: 'Đang xử lý',
   DangGiao: 'Đang giao hàng',
-  DaGiao: 'Đã giao hàng',
+  HoanThanh: 'Hoàn thành',
   DaHuy: 'Đã hủy',
 }
 

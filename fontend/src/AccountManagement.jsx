@@ -1,9 +1,12 @@
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const API_URL = 'https://senpetopia-api.onrender.com/api/TaiKhoan'
 
-export default function AccountManagement({ onBack }) {
+export default function AccountManagement() {
+  const navigate = useNavigate()
+
   const [accounts, setAccounts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -129,7 +132,10 @@ export default function AccountManagement({ onBack }) {
     <div className="account-management">
       <header>
         <h2>🐾 SenPetopia - Quản lý tài khoản</h2>
-        <button onClick={onBack}>Quay lại</button>
+
+        <button onClick={() => navigate('/')}>
+          ← Trang chủ
+        </button>
       </header>
 
       <main>

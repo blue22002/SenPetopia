@@ -2138,14 +2138,15 @@ select {
 }
 
 .order-card-header span {
-  color: #a56c3f;
-  background: #fff;
-  padding: 7px 13px;
-  border-radius: 20px;
+  color: #8b542f;
+  background: #fce8d5;
+  border: 1px solid #f2d2b8;
+  padding: 8px 16px;
+  border-radius: 30px;
   font-size: 13px;
-  font-weight: bold;
+  font-weight: 700;
+  white-space: nowrap;
 }
-
 .order-card-body {
   padding: 20px 22px;
 }
@@ -2216,5 +2217,167 @@ select {
   .order-card-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+  
+}
+
+/* =====================================
+   QUẢN LÝ ĐƠN HÀNG ADMIN
+===================================== */
+
+/* THANH TAB */
+.admin-order-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.admin-order-tabs button {
+  border: 1px solid #ead8c7;
+  background: #fff;
+  color: #79543d;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-order-tabs button:hover {
+  background: #f5e8dc;
+  border-color: #c99b75;
+  transform: translateY(-2px);
+}
+
+/* THẺ ĐƠN HÀNG */
+.order-card {
+  background: #fff;
+  border: 1px solid #eee1d5;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px rgba(73, 55, 45, 0.06);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.order-card:hover {
+  box-shadow: 0 9px 24px rgba(73, 55, 45, 0.11);
+  transform: translateY(-2px);
+}
+
+/* HEADER ĐƠN HÀNG */
+.order-card-header {
+  background: #f7eee5;
+  padding: 18px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-card-header strong {
+  color: #49372d;
+  font-size: 16px;
+}
+
+.order-card-header span {
+  color: #8b542f;
+  background: #fce8d5;
+  border: 1px solid #f2d2b8;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* NỘI DUNG ĐƠN HÀNG */
+.order-card-body {
+  padding: 22px;
+}
+
+.order-card-body p {
+  margin: 0 0 14px;
+  color: #76675e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.order-total {
+  display: block;
+  color: #a45f32;
+  font-size: 19px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0e5db;
+}
+
+/* NÚT THAO TÁC */
+.order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.order-actions button {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 18px;
+  background: #9b6745;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.order-actions button:hover:not(:disabled) {
+  background: #795034;
+  transform: translateY(-2px);
+}
+
+.order-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* NÚT HỦY ĐƠN */
+.order-actions button:last-child:not(:first-child) {
+  background: #c65b50;
+}
+
+.order-actions button:last-child:not(:first-child):hover:not(:disabled) {
+  background: #a83f35;
+}
+
+/* TAB RESPONSIVE */
+@media (max-width: 600px) {
+  .admin-order-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .admin-order-tabs button {
+    padding: 11px 8px;
+    font-size: 13px;
+  }
+
+  .order-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .order-card-body {
+    padding: 17px;
+  }
+
+  .order-actions {
+    flex-direction: column;
+  }
+
+  .order-actions button {
+    width: 100%;
   }
 }

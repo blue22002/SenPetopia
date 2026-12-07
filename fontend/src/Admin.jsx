@@ -1,4 +1,5 @@
 
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 export default function Admin() {
@@ -10,10 +11,15 @@ export default function Admin() {
     navigate('/dang-nhap')
   }
 
+  useEffect(() => {
   if (!taiKhoan || taiKhoan.vaiTro !== 'QuanTriVien') {
-    navigate('/dang-nhap')
-    return null
+    navigate('/dang-nhap', { replace: true })
   }
+}, [taiKhoan, navigate])
+
+if (!taiKhoan || taiKhoan.vaiTro !== 'QuanTriVien') {
+  return null
+}
 
   return (
     <div className="admin-page">
@@ -31,7 +37,9 @@ export default function Admin() {
           <button>Quản lý nhân viên</button>
           <button>Quản lý khách hàng</button>
           <button>Quản lý sản phẩm</button>
-          <button>Quản lý đơn hàng</button>
+          <button onClick={() => navigate('/quan-ly-don-hang')}>
+            Quản lý đơn hàng
+          </button>
         </div>
       </main>
     </div>
