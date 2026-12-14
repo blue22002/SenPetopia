@@ -2,16 +2,18 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-//const API_URL = 'http://localhost:5181/api/GioHang'
-const API_URL = 'https://senpetopia-api.onrender.com/api/GioHang'
-//const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
-const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
+// API giỏ hàng
+const API_URL = 'http://localhost:5181/api/GioHang'
+
+// API khách hàng
+const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
 
 const money = (n) =>
   Number(n).toLocaleString('vi-VN') + '₫'
 
 export default function GioHang() {
   const navigate = useNavigate()
+
   const taiKhoan = JSON.parse(
     localStorage.getItem('taiKhoan') || 'null'
   )
@@ -20,15 +22,20 @@ export default function GioHang() {
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [dangThanhToan, setDangThanhToan] = useState(false)
 
+  // Tải giỏ hàng
   const taiGioHang = async (idKhachHang) => {
     const res = await fetch(`${API_URL}/${idKhachHang}`)
-    if (!res.ok) throw new Error('Không thể tải giỏ hàng.')
+
+    if (!res.ok) {
+      throw new Error('Không thể tải giỏ hàng.')
+    }
+
     const data = await res.json()
     setItems(data)
   }
 
+  // Khởi tạo giỏ hàng
   useEffect(() => {
     const khoiTao = async () => {
       try {
@@ -41,9 +48,12 @@ export default function GioHang() {
           `${KHACH_HANG_API}/theo-tai-khoan/${taiKhoan.maTk}`
         )
 
-        if (!res.ok) throw new Error('Không tìm thấy khách hàng.')
+        if (!res.ok) {
+          throw new Error('Không tìm thấy khách hàng.')
+        }
 
         const data = await res.json()
+
         setMaKh(data.maKh)
         await taiGioHang(data.maKh)
       } catch (err) {
@@ -56,95 +66,94 @@ export default function GioHang() {
     khoiTao()
   }, [])
 
-  
-const capNhatSoLuong = async (item, soLuongMoi) => {
-  if (soLuongMoi < 1) return
-
-  try {
-    const res = await fetch(`${API_URL}/cap-nhat/${item.maGh}/${item.maSp}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ soLuong: soLuongMoi })
-    })
-
-    const text = await res.text()
-    const data = text ? JSON.parse(text) : {}
-
-    if (!res.ok) {
-      throw new Error(data.message || 'Không thể cập nhật số lượng.')
-    }
-
-    await taiGioHang(maKh)
-  } catch (err) {
-    alert(err.message || 'Không thể cập nhật số lượng.')
-  }
-}
-
-
-  
-const xoaSanPham = async (maGh, maSp) => {
-  if (!window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) return
-
-  try {
-    const res = await fetch(`${API_URL}/xoa/${maGh}/${maSp}`, {
-      method: 'DELETE'
-    })
-
-    const text = await res.text()
-    const data = text ? JSON.parse(text) : {}
-
-    if (!res.ok) {
-      throw new Error(data.message || 'Không thể xóa sản phẩm.')
-    }
-
-    await taiGioHang(maKh)
-  } catch (err) {
-    alert(err.message || 'Không thể xóa sản phẩm.')
-  }
-}
-
-
-  // Thanh toán giỏ hàng
-  const thanhToan = async () => {
-    if (!maKh || dangThanhToan) return
-
-    if (!window.confirm(
-      `Bạn xác nhận thanh toán đơn hàng với tổng tiền ${money(tongTien)}?`
-    )) return
+  // Cập nhật số lượng sản phẩm
+  const capNhatSoLuong = async (item, soLuongMoi) => {
+    if (soLuongMoi < 1) return
 
     try {
-      setDangThanhToan(true)
+      const res = await fetch(
+        `${API_URL}/cap-nhat/${item.maGh}/${item.maSp}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            soLuong: soLuongMoi
+          })
+        }
+      )
 
-      const res = await fetch(`${API_URL}/thanh-toan/${maKh}`, {
-        method: 'POST'
-      })
-
-      const data = await res.json()
+      const text = await res.text()
+      const data = text ? JSON.parse(text) : {}
 
       if (!res.ok) {
-        throw new Error(data.message || 'Thanh toán thất bại.')
+        throw new Error(
+          data.message || 'Không thể cập nhật số lượng.'
+        )
       }
-
-      alert(data.message || 'Thanh toán thành công!')
 
       await taiGioHang(maKh)
     } catch (err) {
-      alert(err.message || 'Không thể kết nối đến máy chủ.')
-    } finally {
-      setDangThanhToan(false)
+      alert(err.message || 'Không thể cập nhật số lượng.')
     }
   }
 
+  // Xóa sản phẩm khỏi giỏ hàng
+  const xoaSanPham = async (maGh, maSp) => {
+    if (!window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) {
+      return
+    }
+
+    try {
+      const res = await fetch(
+        `${API_URL}/xoa/${maGh}/${maSp}`,
+        {
+          method: 'DELETE'
+        }
+      )
+
+      const text = await res.text()
+      const data = text ? JSON.parse(text) : {}
+
+      if (!res.ok) {
+        throw new Error(
+          data.message || 'Không thể xóa sản phẩm.'
+        )
+      }
+
+      await taiGioHang(maKh)
+    } catch (err) {
+      alert(err.message || 'Không thể xóa sản phẩm.')
+    }
+  }
+
+  // Chuyển sang trang thanh toán
+  const thanhToan = () => {
+    if (!maKh || items.length === 0) return
+
+    localStorage.setItem(
+      'gioHangThanhToan',
+      JSON.stringify(items)
+    )
+
+    navigate('/thanh-toan')
+  }
+
+  // Tính tổng tiền
   const tongTien = items.reduce(
     (sum, item) => sum + Number(item.thanhTien),
     0
   )
 
-  if (loading) return <p>Đang tải giỏ hàng...</p>
+  if (loading) {
+    return <p>Đang tải giỏ hàng...</p>
+  }
 
   return (
     <div className="cart-page">
       <div className="cart-container">
+
         <button
           className="cart-back-btn"
           onClick={() => navigate('/')}
@@ -153,15 +162,25 @@ const xoaSanPham = async (maGh, maSp) => {
         </button>
 
         <h1>🛒 Giỏ hàng của tôi</h1>
-        <p>Kiểm tra sản phẩm bạn đã chọn tại SenPetopia.</p>
 
-        {error && <p className="cart-error">{error}</p>}
+        <p>
+          Kiểm tra sản phẩm bạn đã chọn tại SenPetopia.
+        </p>
+
+        {error && (
+          <p className="cart-error">{error}</p>
+        )}
 
         {!error && items.length === 0 && (
           <div className="cart-empty">
             <span>🛒</span>
+
             <h2>Giỏ hàng đang trống</h2>
-            <p>Hãy khám phá và chọn sản phẩm cho bé cưng nhé!</p>
+
+            <p>
+              Hãy khám phá và chọn sản phẩm cho bé cưng nhé!
+            </p>
+
             <button onClick={() => navigate('/')}>
               Khám phá cửa hàng
             </button>
@@ -172,6 +191,7 @@ const xoaSanPham = async (maGh, maSp) => {
           <>
             <div className="cart-table-wrapper">
               <table className="cart-table">
+
                 <thead>
                   <tr>
                     <th>Sản phẩm</th>
@@ -184,37 +204,59 @@ const xoaSanPham = async (maGh, maSp) => {
 
                 <tbody>
                   {items.map(item => (
-                    <tr key={item.maGh}>
+                    <tr key={`${item.maGh}-${item.maSp}`}>
                       <td>{item.tenSP}</td>
-                      <td>{money(item.giaBan)}</td>
+
+                      <td>
+                        {money(item.giaBan)}
+                      </td>
+
                       <td>
                         <div className="cart-quantity">
+
                           <button
                             onClick={() =>
-                              capNhatSoLuong(item, item.soLuong - 1)
+                              capNhatSoLuong(
+                                item,
+                                item.soLuong - 1
+                              )
                             }
                             disabled={item.soLuong <= 1}
                           >
                             −
                           </button>
 
-                          <strong>{item.soLuong}</strong>
+                          <strong>
+                            {item.soLuong}
+                          </strong>
 
                           <button
                             onClick={() =>
-                              capNhatSoLuong(item, item.soLuong + 1)
+                              capNhatSoLuong(
+                                item,
+                                item.soLuong + 1
+                              )
                             }
-                            disabled={item.soLuong >= item.soLuongTon}
+                            disabled={
+                              item.soLuong >= item.soLuongTon
+                            }
                           >
                             +
                           </button>
+
                         </div>
                       </td>
-                      <td>{money(item.thanhTien)}</td>
+
+                      <td>
+                        {money(item.thanhTien)}
+                      </td>
+
                       <td>
                         <button
                           className="cart-delete-btn"
-                          onClick={() => xoaSanPham(item.maGh, item.maSp)}
+                          onClick={() =>
+                            xoaSanPham(item.maGh, item.maSp)
+                          }
                         >
                           Xóa
                         </button>
@@ -222,24 +264,26 @@ const xoaSanPham = async (maGh, maSp) => {
                     </tr>
                   ))}
                 </tbody>
+
               </table>
             </div>
 
             <div className="cart-total">
               <span>Tổng thanh toán:</span>
-              <strong>{money(tongTien)}</strong>
+
+              <strong>
+                {money(tongTien)}
+              </strong>
             </div>
 
             <div className="cart-checkout">
-              <button
-                onClick={thanhToan}
-                disabled={dangThanhToan}
-              >
-                {dangThanhToan ? 'Đang thanh toán...' : 'Thanh toán'}
+              <button onClick={thanhToan}>
+                Thanh toán
               </button>
             </div>
           </>
         )}
+
       </div>
     </div>
   )

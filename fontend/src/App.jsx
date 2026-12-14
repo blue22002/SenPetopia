@@ -10,6 +10,7 @@ import ThongTinCaNhan from './ThongTinCaNhan'
 import GioHang from './GioHang'
 import DonHang from './DonHang'
 import DonHangAdmin from './DonHangAdmin'
+import ThanhToan from './ThanhToan'
 export default function App() {
   const navigate = useNavigate()
 
@@ -28,6 +29,9 @@ export default function App() {
 
       {/* Giỏ hàng */}
       <Route path="/gio-hang" element={<GioHang />} />
+
+      {/* Thanh toán */}
+      <Route path="/thanh-toan" element={<ThanhToan />} />
 
       {/* Đơn hàng */}
       <Route path="/don-hang" element={<DonHang />} />

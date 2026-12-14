@@ -2381,3 +2381,332 @@ select {
     width: 100%;
   }
 }
+
+/* =====================================
+   TRANG THANH TOÁN SENPETOPIA
+===================================== */
+
+.checkout-page {
+  min-height: 100vh;
+  padding: 35px 20px 60px;
+  background: #fffaf5;
+  color: #49372d;
+}
+
+.checkout-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.checkout-back {
+  border: none;
+  background: transparent;
+  color: #8b5e3c;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.checkout-back:hover {
+  color: #bd7546;
+}
+
+.checkout-container > h1 {
+  text-align: center;
+  font-size: 30px;
+  margin: 10px 0 35px;
+  color: #6f452b;
+}
+
+.checkout-content {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 25px;
+  align-items: start;
+}
+
+/* KHUNG THÔNG TIN */
+
+.checkout-info,
+.checkout-order {
+  background: #fff;
+  border: 1px solid #eadfd4;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(73, 55, 45, 0.06);
+}
+
+.checkout-info h2,
+.checkout-order h2 {
+  color: #704a32;
+  font-size: 22px;
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eee3d8;
+}
+
+.checkout-info h3,
+.checkout-order h3 {
+  font-size: 16px;
+  color: #805538;
+  margin: 22px 0 12px;
+}
+
+.checkout-info p {
+  line-height: 1.7;
+  color: #665348;
+  overflow-wrap: anywhere;
+}
+
+/* INPUT */
+
+.checkout-info input[type="text"],
+.checkout-info input[type="tel"],
+.checkout-info textarea {
+  width: 100%;
+  padding: 13px 14px;
+  margin: 8px 0;
+  border: 1px solid #e5d6c8;
+  border-radius: 8px;
+  outline: none;
+  background: #fffdfb;
+  color: #49372d;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.checkout-info input:focus,
+.checkout-info textarea:focus {
+  border-color: #a8754f;
+  box-shadow: 0 0 0 3px rgba(168, 117, 79, 0.12);
+}
+
+.checkout-info textarea {
+  resize: vertical;
+  min-height: 85px;
+}
+
+.checkout-info input:disabled {
+  background: #f2efec;
+  cursor: not-allowed;
+}
+
+/* ĐỊA CHỈ ĐÃ LƯU */
+
+.checkout-info label {
+  display: block;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #eee3d8;
+  border-radius: 8px;
+  background: #fffdfb;
+  line-height: 1.6;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.checkout-info label input,
+.checkout-method input {
+  accent-color: #946442;
+  margin-right: 8px;
+}
+
+.checkout-info > button[type="button"] {
+  padding: 10px 15px;
+  margin: 8px 0 12px;
+  border: 1px solid #a8754f;
+  border-radius: 8px;
+  background: #fff;
+  color: #805538;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.checkout-info > button[type="button"]:hover {
+  background: #f8eee5;
+}
+
+/* DANH SÁCH TỈNH VÀ PHƯỜNG */
+
+.checkout-info [style*="position: relative"] > div {
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  color: #49372d;
+}
+
+.checkout-info [style*="position: relative"] > div > div:hover {
+  background: #f8eee5;
+}
+
+/* SẢN PHẨM */
+
+.checkout-products {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkout-product {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background: #fffaf5;
+  border: 1px solid #eee3d8;
+  border-radius: 9px;
+}
+
+.checkout-product strong {
+  color: #49372d;
+  font-size: 15px;
+}
+
+.checkout-product p {
+  margin: 7px 0 0;
+  color: #806b5d;
+  font-size: 14px;
+}
+
+/* PHƯƠNG THỨC GIAO HÀNG VÀ THANH TOÁN */
+
+.checkout-method {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkout-method label {
+  display: flex;
+  align-items: center;
+  padding: 13px 14px;
+  border: 1px solid #eadfd4;
+  border-radius: 9px;
+  background: #fffdfb;
+  cursor: pointer;
+  line-height: 1.5;
+  transition: 0.2s;
+}
+
+.checkout-method label:hover {
+  border-color: #b68a69;
+  background: #fff8f1;
+}
+
+.checkout-method input {
+  flex-shrink: 0;
+}
+
+/* THÔNG TIN CHUYỂN KHOẢN */
+
+.checkout-bank {
+  margin-top: 20px;
+  padding: 18px;
+  background: #fff8ee;
+  border: 1px solid #ead4b8;
+  border-radius: 10px;
+}
+
+.checkout-bank h3 {
+  margin-top: 0;
+}
+
+.checkout-bank p {
+  margin: 10px 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.checkout-bank-note {
+  color: #a15c30;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* TỔNG TIỀN */
+
+.checkout-total {
+  margin-top: 25px;
+  padding: 18px 0;
+  border-top: 1px solid #eadfd4;
+  border-bottom: 1px solid #eadfd4;
+}
+
+.checkout-total p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+  color: #665348;
+}
+
+.checkout-total p strong {
+  color: #49372d;
+  white-space: nowrap;
+}
+
+.checkout-total h2 {
+  border: none;
+  padding: 0;
+  margin: 20px 0 0;
+  font-size: 20px;
+  color: #b45b32;
+}
+
+/* NÚT ĐẶT HÀNG */
+
+.checkout-submit {
+  width: 100%;
+  padding: 15px;
+  margin-top: 22px;
+  border: none;
+  border-radius: 9px;
+  background: #956442;
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.checkout-submit:hover:not(:disabled) {
+  background: #70452c;
+  transform: translateY(-1px);
+}
+
+.checkout-submit:disabled {
+  background: #c7b9ad;
+  cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+  .checkout-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .checkout-page {
+    padding: 20px 12px 40px;
+  }
+
+  .checkout-container > h1 {
+    font-size: 24px;
+    margin-bottom: 25px;
+  }
+
+  .checkout-info,
+  .checkout-order {
+    padding: 17px;
+  }
+
+  .checkout-info h2,
+  .checkout-order h2 {
+    font-size: 19px;
+  }
+
+  .checkout-total h2 {
+    font-size: 17px;
+  }
+}
