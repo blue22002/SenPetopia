@@ -77,6 +77,7 @@ namespace SenPetopia.API.Controllers
             return Ok(diaChi);
         }
         // Đặt địa chỉ mặc định
+
         [HttpPut("mac-dinh/{maDiaChi}")]
         public async Task<IActionResult> DatMacDinh(string maDiaChi)
         {
@@ -86,18 +87,20 @@ namespace SenPetopia.API.Controllers
             if (diaChi == null)
                 return NotFound("Không tìm thấy địa chỉ");
 
-            var danhSach = await _context.DiaChiGiaoHang
-                .Where(x => x.MaKh == diaChi.MaKh)
-                .ToListAsync();
+            // Bỏ mặc định của tất cả địa chỉ thuộc khách hàng
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $@"UPDATE dia_chi_giao_hang
+           SET la_mac_dinh = false
+           WHERE ma_kh = {diaChi.MaKh}");
 
-            foreach (var item in danhSach)
-            {
-                item.LaMacDinh = item.MaDiaChi == maDiaChi;
-            }
-
-            await _context.SaveChangesAsync();
+            // Đặt địa chỉ được chọn làm mặc định
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $@"UPDATE dia_chi_giao_hang
+           SET la_mac_dinh = true
+           WHERE ma_dia_chi = {maDiaChi}");
 
             return Ok("Đã đặt địa chỉ mặc định");
         }
+
     }
 }

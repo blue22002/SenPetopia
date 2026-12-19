@@ -104,37 +104,17 @@ const xoaSanPham = async (maGh, maSp) => {
 }
 
 
-  // Thanh toán giỏ hàng
-  const thanhToan = async () => {
-    if (!maKh || dangThanhToan) return
+  // Chuyển sang trang thanh toán
+const thanhToan = () => {
+  if (!maKh || items.length === 0) return
 
-    if (!window.confirm(
-      `Bạn xác nhận thanh toán đơn hàng với tổng tiền ${money(tongTien)}?`
-    )) return
+  localStorage.setItem(
+    'gioHangThanhToan',
+    JSON.stringify(items)
+  )
 
-    try {
-      setDangThanhToan(true)
-
-      const res = await fetch(`${API_URL}/thanh-toan/${maKh}`, {
-        method: 'POST'
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.message || 'Thanh toán thất bại.')
-      }
-
-      alert(data.message || 'Thanh toán thành công!')
-
-      await taiGioHang(maKh)
-    } catch (err) {
-      alert(err.message || 'Không thể kết nối đến máy chủ.')
-    } finally {
-      setDangThanhToan(false)
-    }
-  }
-
+  navigate('/thanh-toan')
+}
   const tongTien = items.reduce(
     (sum, item) => sum + Number(item.thanhTien),
     0

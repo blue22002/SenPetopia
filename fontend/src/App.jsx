@@ -8,6 +8,10 @@ import Admin from './Admin'
 import AccountManagement from './AccountManagement'
 import ThongTinCaNhan from './ThongTinCaNhan'
 import GioHang from './GioHang'
+import ThanhToan from './ThanhToan'
+import DonHang from './DonHang'
+import DonHangAdmin from './DonHangAdmin'
+
 
 export default function App() {
   const navigate = useNavigate()
@@ -24,9 +28,17 @@ export default function App() {
       {/* Trang quản trị */}
       <Route path="/admin" element={<Admin />} />
 
-
       {/* Giỏ hàng */}
       <Route path="/gio-hang" element={<GioHang />} />
+
+      {/* Thanh toán */}
+      <Route path="/thanh-toan" element={<ThanhToan />} />
+
+      {/* Đơn hàng khách hàng */}
+      <Route path="/don-hang" element={<DonHang />} />
+
+      {/* Đơn hàng Admin */}
+      <Route path="/admin/don-hang" element={<DonHangAdmin />} />
 
       {/* Thông tin cá nhân */}
       <Route
@@ -49,6 +61,10 @@ export default function App() {
           <ProductManagement onBack={() => navigate('/admin')} />
         }
       />
+      <Route
+        path="/quan-ly-don-hang"
+        element={<DonHangAdmin />}
+/>
     </Routes>
   )
 }

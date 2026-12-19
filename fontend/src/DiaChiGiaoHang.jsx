@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 
 const API_URL = 'https://senpetopia-api.onrender.com/api/DiaChiGiaoHang'
+//const API_URL = 'http://localhost:5181/api/DiaChiGiaoHang'
 
 function DiaChiGiaoHang() {
   const [danhSach, setDanhSach] = useState([])
