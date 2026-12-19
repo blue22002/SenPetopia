@@ -164,7 +164,7 @@ export default function Trangchu() {
       {/* HEADER */}
       <header className="customer-header">
 
-        <a href="#trang-chu" className="customer-brand">
+        <a href="/" className="customer-brand">
           <span>🐾</span>
           <span>SenPetopia</span>
         </a>
@@ -249,7 +249,7 @@ export default function Trangchu() {
 
                     <button onClick={() => {
                       setMenuOpen(false)
-                      alert('Chức năng quản lý đơn hàng sẽ được bổ sung sau!')
+                       navigate('/quan-ly-don-hang')
                     }}>
                       📋 Quản lý đơn hàng
                     </button>
@@ -279,11 +279,11 @@ export default function Trangchu() {
                 {vaiTro === 'KhachHang' && (
                   <>
                     <button onClick={() => {
-                    setMenuOpen(false)
-                    navigate('/don-hang')
-                  }}>
-                    📦 Đơn hàng của tôi
-                  </button>
+                      setMenuOpen(false)
+                      navigate('/don-hang')
+                    }}>
+                      📦 Đơn hàng của tôi
+                    </button>
 
                     <button onClick={() => {
                       setMenuOpen(false)

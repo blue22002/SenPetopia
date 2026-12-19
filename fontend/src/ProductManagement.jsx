@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
 //const API_URL = 'http://localhost:5181/api/SanPham'
@@ -14,6 +15,7 @@ export default function ProductManagement({ onBack }) {
   const [giaBan, setGiaBan] = useState('')
   const [soLuongTon, setSoLuongTon] = useState('')
   const [sanPhamDangSua, setSanPhamDangSua] = useState(null)
+  const navigate = useNavigate()
 
   const loadProducts = async () => {
     try {
@@ -98,8 +100,8 @@ export default function ProductManagement({ onBack }) {
   return (
     <div className="management-page">
       <div className="management-header">
-        <button className="back-btn" onClick={onBack}>
-          ← Quay lại trang chủ
+        <button className="back-btn" onClick={() => navigate('/')}>
+          ← Quay lại
         </button>
         <h1>Quản lý sản phẩm</h1>
       </div>

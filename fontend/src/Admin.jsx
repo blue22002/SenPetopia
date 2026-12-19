@@ -31,7 +31,7 @@ export default function Admin() {
           <button>Quản lý nhân viên</button>
           <button>Quản lý khách hàng</button>
           <button>Quản lý sản phẩm</button>
-          <button>Quản lý đơn hàng</button>
+          <button onClick={() => navigate('/admin/don-hang')}> Quản lý đơn hàng</button>
         </div>
       </main>
     </div>
