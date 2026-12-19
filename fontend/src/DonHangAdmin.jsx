@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import './App.css'
 
 //const API_URL = 'http://localhost:5181/api/DonHang'
-const API_URL = 'http://senpetopia-api.onrender.com/api/DonHang'
+const API_URL = 'https://senpetopia-api.onrender.com/api/DonHang'
 
 
 // 4 trạng thái chính
