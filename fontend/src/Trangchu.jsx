@@ -64,7 +64,7 @@ export default function Trangchu() {
         }
         return response.json()
       })
-      .then((data) => setProducts(data))
+      .then((data) => setProducts(data.filter(p => p.trangThai !== false)))
       .catch(() => setError('Không thể kết nối đến máy chủ.'))
       .finally(() => setLoading(false))
   }, [])
