@@ -28,7 +28,7 @@ export default function ProductManagement({ onBack }) {
       if (!res.ok) throw new Error()
 
       const data = await res.json()
-      setProducts(data)
+      setProducts(data.filter(p => p.trangThai !== false))
     } catch {
       alert('Không thể tải danh sách sản phẩm')
     } finally {

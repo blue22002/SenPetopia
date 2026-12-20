@@ -31,6 +31,7 @@ namespace SenPetopia.API.Controllers
             public decimal? CanNangPhuHop { get; set; }
             public int? DoTuoiPhuHop { get; set; }
         }
+
         [HttpPost("upload-anh")]
         public async Task<IActionResult> UploadAnh(IFormFile file)
         {
@@ -72,6 +73,7 @@ namespace SenPetopia.API.Controllers
                 hinhAnh = imageUrl
             });
         }
+
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -170,7 +172,6 @@ namespace SenPetopia.API.Controllers
             sanPham.SoLuongTon = request.SoLuongTon;
             sanPham.HinhAnh = request.HinhAnh;
             sanPham.TrangThai = request.TrangThai;
-           
 
             await _context.SaveChangesAsync();
 
@@ -186,10 +187,12 @@ namespace SenPetopia.API.Controllers
             if (sanPham == null)
                 return NotFound(new { message = "Không tìm thấy sản phẩm" });
 
-            _context.SanPhams.Remove(sanPham);
+            // Ngừng kinh doanh thay vì xóa thật
+            sanPham.TrangThai = false;
+
             await _context.SaveChangesAsync();
 
-            return Ok(new { message = "Xóa sản phẩm thành công" });
+            return Ok(new { message = "Ngừng kinh doanh sản phẩm thành công" });
         }
     }
 }
