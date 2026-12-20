@@ -3242,3 +3242,122 @@ select {
   font-weight: 500;
   white-space: nowrap;
 }
+.management-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.management-form form input,
+.management-form form select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.product-image-label {
+  margin-top: 5px;
+}
+
+.product-image-input {
+  max-width: 100%;
+}
+
+.product-image-preview {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.customer-product-real-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.checkout-product {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.checkout-product-image,
+.checkout-product-image-placeholder {
+  width: 90px;
+  height: 90px;
+  min-width: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f8f3ed;
+}
+
+.checkout-product-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+}
+
+.checkout-product-info {
+  flex: 1;
+}
+
+.checkout-product-info strong {
+  color: #49372e;
+}
+
+.checkout-product-info p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+/* Danh sách sản phẩm thanh toán */
+.checkout-products {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.checkout-product {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* Ảnh sản phẩm */
+.checkout-product-image,
+.checkout-product-image-placeholder {
+  width: 90px;
+  height: 90px;
+  min-width: 90px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f8f3ed;
+}
+
+.checkout-product-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+}
+
+/* Thông tin sản phẩm */
+.checkout-product-info {
+  flex: 1;
+}
+
+.checkout-product-info strong {
+  color: #49372e;
+  font-size: 16px;
+}
+
+.checkout-product-info p {
+  margin: 6px 0;
+  font-size: 14px;
+  color: #666;
+}

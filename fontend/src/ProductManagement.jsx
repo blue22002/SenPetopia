@@ -3,24 +3,30 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
-//const API_URL = 'http://localhost:5181/api/SanPham'
+ //const API_URL = 'http://localhost:5181/api/SanPham'
 
 const money = (n) => Number(n).toLocaleString('vi-VN') + '₫'
 
 export default function ProductManagement({ onBack }) {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
+
   const [tenSP, setTenSP] = useState('')
   const [danhMuc, setDanhMuc] = useState('DM001')
   const [giaBan, setGiaBan] = useState('')
   const [soLuongTon, setSoLuongTon] = useState('')
+
   const [sanPhamDangSua, setSanPhamDangSua] = useState(null)
+  const [hinhAnh, setHinhAnh] = useState(null)
+  const [anhPreview, setAnhPreview] = useState('')
+
   const navigate = useNavigate()
 
   const loadProducts = async () => {
     try {
       const res = await fetch(API_URL)
       if (!res.ok) throw new Error()
+
       const data = await res.json()
       setProducts(data)
     } catch {
@@ -34,44 +40,86 @@ export default function ProductManagement({ onBack }) {
     loadProducts()
   }, [])
 
-  const addProduct = async (e) => {
-  e.preventDefault()
-
-  try {
-    const url = sanPhamDangSua
-      ? `${API_URL}/${sanPhamDangSua.maSP}`
-      : API_URL
-
-    const method = sanPhamDangSua ? 'PUT' : 'POST'
-
-    const res = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        maSp: sanPhamDangSua ? sanPhamDangSua.maSP : 'SP' + Date.now(),
-        maDm: danhMuc,
-        tenSp: tenSP,
-        giaBan: Number(giaBan),
-        soLuongTon: Number(soLuongTon),
-        trangThai: true
-      })
-    })
-
-    if (!res.ok) throw new Error()
-
-    alert(sanPhamDangSua ? 'Cập nhật sản phẩm thành công!' : 'Thêm sản phẩm thành công!')
-
+  const resetForm = () => {
     setTenSP('')
     setGiaBan('')
     setSoLuongTon('')
     setDanhMuc('DM001')
     setSanPhamDangSua(null)
-
-    loadProducts()
-  } catch {
-    alert(sanPhamDangSua ? 'Không thể cập nhật sản phẩm' : 'Không thể thêm sản phẩm')
+    setHinhAnh(null)
+    setAnhPreview('')
   }
-}
+
+  const addProduct = async (e) => {
+    e.preventDefault()
+
+    try {
+      let imageUrl = sanPhamDangSua?.hinhAnh || ''
+
+      // Nếu admin chọn ảnh mới thì tải ảnh lên Backend
+      if (hinhAnh) {
+        const formData = new FormData()
+        formData.append('file', hinhAnh)
+
+        const uploadRes = await fetch(`${API_URL}/upload-anh`, {
+          method: 'POST',
+          body: formData
+        })
+
+        if (!uploadRes.ok) {
+          const errorData = await uploadRes.json()
+          throw new Error(errorData.message || 'Không thể tải ảnh lên')
+        }
+
+        const uploadData = await uploadRes.json()
+        imageUrl = uploadData.hinhAnh
+      }
+
+      const url = sanPhamDangSua
+        ? `${API_URL}/${sanPhamDangSua.maSP}`
+        : API_URL
+
+      const method = sanPhamDangSua ? 'PUT' : 'POST'
+
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          maSp: sanPhamDangSua
+            ? sanPhamDangSua.maSP
+            : 'SP' + Date.now(),
+          maDm: danhMuc,
+          tenSp: tenSP,
+          giaBan: Number(giaBan),
+          soLuongTon: Number(soLuongTon),
+          hinhAnh: imageUrl || null,
+          trangThai: true
+        })
+      })
+
+      if (!res.ok) {
+        const errorData = await res.json()
+        throw new Error(errorData.message || 'Không thể lưu sản phẩm')
+      }
+
+      alert(
+        sanPhamDangSua
+          ? 'Cập nhật sản phẩm thành công!'
+          : 'Thêm sản phẩm thành công!'
+      )
+
+      resetForm()
+      loadProducts()
+    } catch (error) {
+      alert(error.message || (
+        sanPhamDangSua
+          ? 'Không thể cập nhật sản phẩm'
+          : 'Không thể thêm sản phẩm'
+      ))
+    }
+  }
 
   const deleteProduct = async (id) => {
     if (!window.confirm('Bạn có chắc muốn xóa sản phẩm này?')) return
@@ -89,13 +137,30 @@ export default function ProductManagement({ onBack }) {
       alert('Không thể xóa sản phẩm')
     }
   }
+
   const editProduct = (p) => {
-  setSanPhamDangSua(p)
-  setTenSP(p.tenSP)
-  setDanhMuc(p.maDM)
-  setGiaBan(p.giaBan)
-  setSoLuongTon(p.soLuongTon)
-}
+    setSanPhamDangSua(p)
+    setTenSP(p.tenSP)
+    setDanhMuc(p.maDM)
+    setGiaBan(p.giaBan)
+    setSoLuongTon(p.soLuongTon)
+    setHinhAnh(null)
+    setAnhPreview(p.hinhAnh || '')
+  }
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ảnh không được vượt quá 5MB')
+      e.target.value = ''
+      return
+    }
+
+    setHinhAnh(file)
+    setAnhPreview(URL.createObjectURL(file))
+  }
 
   return (
     <div className="management-page">
@@ -107,7 +172,9 @@ export default function ProductManagement({ onBack }) {
       </div>
 
       <section className="management-form">
-        <h2>Thêm sản phẩm mới</h2>
+        <h2>
+          {sanPhamDangSua ? 'Cập nhật sản phẩm' : 'Thêm sản phẩm mới'}
+        </h2>
 
         <form onSubmit={addProduct}>
           <input
@@ -117,14 +184,35 @@ export default function ProductManagement({ onBack }) {
             required
           />
 
+          <label className="product-image-label">
+            Ảnh sản phẩm
+          </label>
+
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="product-image-input"
+            onChange={handleImageChange}
+          />
+
+          {anhPreview && (
+            <img
+              src={anhPreview}
+              alt="Ảnh xem trước"
+              className="product-image-preview"
+            />
+          )}
+
           <select
-          value={danhMuc}
-          onChange={e => setDanhMuc(e.target.value)}>
-          <option value="DM001">Thức ăn</option>
-          <option value="DM002">Đồ chơi</option>
-          <option value="DM003">Phụ kiện</option>
-          <option value="DM004">Vệ sinh</option>
-        </select>
+            value={danhMuc}
+            onChange={e => setDanhMuc(e.target.value)}
+          >
+            <option value="DM001">Thức ăn</option>
+            <option value="DM002">Đồ chơi</option>
+            <option value="DM003">Phụ kiện</option>
+            <option value="DM004">Vệ sinh</option>
+          </select>
+
           <input
             type="number"
             placeholder="Giá bán"
@@ -144,8 +232,20 @@ export default function ProductManagement({ onBack }) {
           />
 
           <button type="submit" className="add-product-btn">
-            {sanPhamDangSua ? 'Cập nhật sản phẩm' : '+ Thêm sản phẩm'}
+            {sanPhamDangSua
+              ? 'Cập nhật sản phẩm'
+              : '+ Thêm sản phẩm'}
           </button>
+
+          {sanPhamDangSua && (
+            <button
+              type="button"
+              className="back-btn"
+              onClick={resetForm}
+            >
+              Hủy sửa
+            </button>
+          )}
         </form>
       </section>
 
@@ -160,6 +260,7 @@ export default function ProductManagement({ onBack }) {
               <thead>
                 <tr>
                   <th>Mã SP</th>
+                  <th>Ảnh</th>
                   <th>Tên sản phẩm</th>
                   <th>Danh mục</th>
                   <th>Giá bán</th>
@@ -172,32 +273,48 @@ export default function ProductManagement({ onBack }) {
                 {products.map(p => (
                   <tr key={p.maSP}>
                     <td>{p.maSP}</td>
+
+                    <td>
+                      {p.hinhAnh ? (
+                        <img
+                          src={p.hinhAnh}
+                          alt={p.tenSP}
+                          className="product-image-preview"
+                        />
+                      ) : (
+                        'Chưa có ảnh'
+                      )}
+                    </td>
+
                     <td>{p.tenSP}</td>
                     <td>{p.danhMuc}</td>
                     <td>{money(p.giaBan)}</td>
                     <td>{p.soLuongTon}</td>
-                  <td>
-                  <button
-                    className="edit-btn"
-                    onClick={() => editProduct(p)}
-                  >
-                    Sửa
-                  </button>
 
-                  <button
-                    className="delete-btn"
-                    onClick={() => deleteProduct(p.maSP)}
-                  >
-                    Xóa
-                  </button>
-                </td>
+                    <td>
+                      <button
+                        className="edit-btn"
+                        onClick={() => editProduct(p)}
+                      >
+                        Sửa
+                      </button>
+
+                      <button
+                        className="delete-btn"
+                        onClick={() => deleteProduct(p.maSP)}
+                      >
+                        Xóa
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
             {products.length === 0 && (
-              <p className="status-message">Chưa có sản phẩm nào.</p>
+              <p className="status-message">
+                Chưa có sản phẩm nào.
+              </p>
             )}
           </div>
         )}

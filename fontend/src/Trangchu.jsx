@@ -505,9 +505,18 @@ export default function Trangchu() {
                     key={p.maSP}
                   >
                     <div className="customer-product-image">
+                    {p.hinhAnh ? (
+                      <img
+                        src={p.hinhAnh}
+                        alt={p.tenSP}
+                        className="customer-product-real-image"
+                      />
+                    ) : (
                       <span>{iconDanhMuc(p.danhMuc)}</span>
-                      <small>{p.danhMuc}</small>
-                    </div>
+                    )}
+
+                    <small>{p.danhMuc}</small>
+                  </div>
 
                     <div className="customer-product-info">
                       <h3>{p.tenSP}</h3>

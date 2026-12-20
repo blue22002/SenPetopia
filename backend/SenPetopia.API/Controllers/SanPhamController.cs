@@ -31,7 +31,47 @@ namespace SenPetopia.API.Controllers
             public decimal? CanNangPhuHop { get; set; }
             public int? DoTuoiPhuHop { get; set; }
         }
+        [HttpPost("upload-anh")]
+        public async Task<IActionResult> UploadAnh(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest(new { message = "Vui lòng chọn ảnh" });
 
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+            if (!allowedExtensions.Contains(extension))
+                return BadRequest(new { message = "Chỉ chấp nhận ảnh JPG, PNG, WEBP" });
+
+            if (file.Length > 5 * 1024 * 1024)
+                return BadRequest(new { message = "Ảnh không được vượt quá 5MB" });
+
+            var folder = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "images",
+                "products"
+            );
+
+            if (!Directory.Exists(folder))
+                Directory.CreateDirectory(folder);
+
+            var fileName = $"{Guid.NewGuid()}{extension}";
+            var filePath = Path.Combine(folder, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var imageUrl = $"{Request.Scheme}://{Request.Host}/images/products/{fileName}";
+
+            return Ok(new
+            {
+                message = "Tải ảnh thành công",
+                hinhAnh = imageUrl
+            });
+        }
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {

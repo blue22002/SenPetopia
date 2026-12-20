@@ -13,9 +13,13 @@ const DIA_CHI_SHOP =
 //const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
 //const DIA_CHI_API = 'http://localhost:5181/api/DiaChiGiaoHang'
 //const DON_HANG_API = 'http://localhost:5181/api/DonHang'
+//const SAN_PHAM_API = 'http://localhost:5181/api/SanPham'
+
 const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
 const DIA_CHI_API = 'https://senpetopia-api.onrender.com/api/DiaChiGiaoHang'
 const DON_HANG_API = 'https://senpetopia-api.onrender.com/api/DonHang'
+const SAN_PHAM_API = 'https://senpetopia-api.onrender.com/api/SanPham'
+
 // Bỏ dấu tiếng Việt để tìm kiếm
 const boDau = (chuoi = '') =>
   chuoi
@@ -68,6 +72,22 @@ export default function ThanhToan() {
   // Thông tin thông báo đặt hàng thành công
   const [thongBaoDatHang, setThongBaoDatHang] = useState(null)
 
+
+
+
+
+
+//Lấy danh sách ảnh sản phẩm
+  const [danhSachSanPham, setDanhSachSanPham] = useState([])
+    useEffect(() => {
+      fetch(SAN_PHAM_API)
+        .then(res => {
+          if (!res.ok) throw new Error('Không thể tải sản phẩm')
+          return res.json()
+        })
+        .then(data => setDanhSachSanPham(data))
+        .catch(error => console.error('Lỗi tải ảnh sản phẩm:', error))
+    }, [])
   // Tải danh sách tỉnh/thành phố
   useEffect(() => {
     const taiTinh = async () => {
@@ -642,17 +662,35 @@ export default function ThanhToan() {
               {gioHang.length === 0 ? (
                 <p>Giỏ hàng hiện đang trống.</p>
               ) : (
-                gioHang.map((item) => (
-                  <div
-                    className="checkout-product"
-                    key={`${item.maGh}-${item.maSp}`}
-                  >
-                    <div>
-                      <strong>{item.tenSP}</strong>
-                      <p>Số lượng: {item.soLuong}</p>
+                gioHang.map((item) => {
+                  const sanPham = danhSachSanPham.find(
+                    p => p.maSP === item.maSp
+                  )
+
+                  return (
+                    <div
+                      className="checkout-product"
+                      key={`${item.maGh}-${item.maSp}`}
+                    >
+                      {sanPham?.hinhAnh ? (
+                        <img
+                          src={sanPham.hinhAnh}
+                          alt={item.tenSP}
+                          className="checkout-product-image"
+                        />
+                      ) : (
+                        <div className="checkout-product-image-placeholder">
+                          🐾
+                        </div>
+                      )}
+
+                      <div className="checkout-product-info">
+                        <strong>{item.tenSP}</strong>
+                        <p>Số lượng: {item.soLuong}</p>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  )
+                })
               )}
             </div>
 
