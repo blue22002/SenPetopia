@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 const LOGIN_API = 'https://senpetopia-api.onrender.com/api/TaiKhoan/dang-nhap'
-
+//const LOGIN_API = 'http://localhost:5181/api/TaiKhoan/dang-nhap'
 export default function Login() {
   const [cheDo, setCheDo] = useState('login')
   const [tenDangNhap, setTenDangNhap] = useState('')
@@ -32,12 +32,15 @@ export default function Login() {
         })
       })
 
-      const data = await response.json()
+     const data = await response.json()
 
-      if (!response.ok) {
-        setError(data.message || 'Đăng nhập thất bại')
-        return
-      }
+    console.log('HTTP Status:', response.status)
+    console.log('Phản hồi đăng ký:', data)
+
+    if (!response.ok) {
+      setError(data.message || 'Đăng ký thất bại')
+      return
+    }
 
       localStorage.setItem('taiKhoan', JSON.stringify(data))
 

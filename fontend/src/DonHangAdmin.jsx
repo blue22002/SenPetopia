@@ -6,7 +6,6 @@ import './App.css'
 //const API_URL = 'http://localhost:5181/api/DonHang'
 const API_URL = 'https://senpetopia-api.onrender.com/api/DonHang'
 
-
 // 4 trạng thái chính
 const trangThaiDonHang = {
   ChoXacNhan: 'Chờ xác nhận',
@@ -171,13 +170,10 @@ export default function DonHangAdmin({ onBack }) {
 
       alert(data.message || 'Cập nhật trạng thái thành công!')
 
-      // Chuyển sang tab trạng thái mới
       setTabDangChon(trangThaiMoi)
 
-      // Tải lại dữ liệu từ Backend
       await taiDonHang()
 
-      // Đóng chi tiết sau khi cập nhật
       setDonHangDangXem(null)
     } catch (err) {
       alert(err.message || 'Không thể cập nhật trạng thái.')
@@ -292,12 +288,7 @@ export default function DonHangAdmin({ onBack }) {
                 <article className="order-card" key={dh.maDh}>
                   {/* Tiêu đề đơn hàng */}
                   <div className="order-card-header">
-                    <button
-                      className="order-code-button"
-                      onClick={() => xemChiTiet(dh)}
-                    >
-                      Mã đơn: {dh.maDh} {dangMo ? '▲' : '▼'}
-                    </button>
+                    <strong>Mã đơn: {dh.maDh}</strong>
 
                     <span>
                       {trangThaiDonHang[
@@ -363,6 +354,17 @@ export default function DonHangAdmin({ onBack }) {
                         </div>
                       )}
                     </div>
+
+                    {/* Nút xem chi tiết - dùng chung CSS với khách hàng */}
+                    <button
+                      type="button"
+                      className="order-detail-btn"
+                      onClick={() => xemChiTiet(dh)}
+                    >
+                      {dangMo
+                        ? 'Thu gọn chi tiết ▲'
+                        : 'Xem chi tiết đơn hàng ▼'}
+                    </button>
 
                     {/* Chi tiết đơn hàng */}
                     {dangMo && (

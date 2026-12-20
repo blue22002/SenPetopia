@@ -17,7 +17,7 @@ namespace SenPetopia.API.Controllers
             _context = context;
         }
 
-        // Lấy danh sách đơn hàng của khách hàng
+        // 1. KHÁCH HÀNG: LẤY DANH SÁCH ĐƠN HÀNG VÀ CHI TIẾT
         [HttpGet("khach-hang/{maKh}")]
         public async Task<IActionResult> LayDonHangCuaKhachHang(string maKh)
         {
@@ -32,21 +32,37 @@ namespace SenPetopia.API.Controllers
                     x.TongTien,
                     x.TrangThai,
                     x.GhiChu,
-                    ThanhToan = _context.ThanhToans
-                .Where(tt => tt.MaDh == x.MaDh)
-                .Select(tt => new
-                {
-                    tt.PhuongThuc,
-                    tt.SoTien,
-                    tt.TrangThai,
-                    tt.NgayThanhToan
-                })
-                .FirstOrDefault()
-                            })
-                            .ToListAsync();
 
-                        return Ok(donHangs);
-                    }
+                    ThanhToan = _context.ThanhToans
+                        .Where(tt => tt.MaDh == x.MaDh)
+                        .Select(tt => new
+                        {
+                            tt.PhuongThuc,
+                            tt.SoTien,
+                            tt.TrangThai,
+                            tt.NgayThanhToan
+                        })
+                        .FirstOrDefault(),
+
+                    ChiTiet = (
+                        from ct in _context.ChiTietDonHangs
+                        join sp in _context.SanPhams
+                            on ct.MaSp equals sp.MaSp
+                        where ct.MaDh == x.MaDh
+                        select new
+                        {
+                            ct.MaSp,
+                            sp.TenSp,
+                            ct.SoLuong,
+                            ct.DonGia,
+                            ThanhTien = ct.SoLuong * ct.DonGia
+                        }
+                    ).ToList()
+                })
+                .ToListAsync();
+
+            return Ok(donHangs);
+        }
 
         // 2. ADMIN: LẤY TẤT CẢ ĐƠN HÀNG
         [HttpGet("admin")]
@@ -145,13 +161,39 @@ namespace SenPetopia.API.Controllers
                 });
             }
 
+            // Cập nhật trạng thái đơn hàng
             donHang.TrangThai = request.TrangThai;
+
+            // Khi đơn hàng hoàn thành, cập nhật trạng thái thanh toán
+            if (request.TrangThai == "HoanThanh")
+            {
+                var thanhToan = await _context.ThanhToans
+                    .FirstOrDefaultAsync(x => x.MaDh == maDh);
+
+                if (thanhToan == null)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Không tìm thấy thông tin thanh toán của đơn hàng."
+                    });
+                }
+
+                thanhToan.TrangThai = "DaThanhToan";
+
+                if (thanhToan.NgayThanhToan == null)
+                {
+                    thanhToan.NgayThanhToan = DateTime.UtcNow;
+                }
+            }
 
             await _context.SaveChangesAsync();
 
             return Ok(new
             {
-                message = "Cập nhật trạng thái đơn hàng thành công.",
+                message = request.TrangThai == "HoanThanh"
+                    ? "Đơn hàng đã hoàn thành và thanh toán đã được cập nhật."
+                    : "Cập nhật trạng thái đơn hàng thành công.",
+
                 maDh = donHang.MaDh,
                 trangThai = donHang.TrangThai
             });

@@ -3,14 +3,17 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 // API
-const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
-const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
-const GIO_HANG_API = 'https://senpetopia-api.onrender.com/api/GioHang'
+//const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
+//const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
+//const GIO_HANG_API = 'https://senpetopia-api.onrender.com/api/GioHang'
+
+const API_URL = 'http://localhost:5181/api/SanPham'
+const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
+const GIO_HANG_API = 'http://localhost:5181/api/GioHang'
 
 const CATEGORIES = [
   { icon: '🥣', name: 'Thức ăn', description: 'Dinh dưỡng mỗi ngày' },
   { icon: '🎾', name: 'Đồ chơi', description: 'Vui chơi thỏa thích' },
-  { icon: '👕', name: 'Quần áo', description: 'Thời trang thú cưng' },
   { icon: '🦴', name: 'Phụ kiện', description: 'Những món đồ đáng yêu' },
   { icon: '🧼', name: 'Vệ sinh & chăm sóc', description: 'Chăm sóc bé mỗi ngày' },
 ]
@@ -78,11 +81,6 @@ export default function Trangchu() {
       })
   }, [])
 
-  if (!taiKhoan) {
-    navigate('/dang-nhap')
-    return null
-  }
-
   const dangXuat = () => {
     localStorage.removeItem('taiKhoan')
     navigate('/dang-nhap')
@@ -90,6 +88,17 @@ export default function Trangchu() {
 
   // Thêm sản phẩm vào giỏ hàng
   const themVaoGioHang = async (maSp) => {
+    if (!taiKhoan) {
+      alert('Vui lòng đăng nhập để mua hàng!')
+      navigate('/dang-nhap')
+      return
+    }
+
+    if (taiKhoan.vaiTro !== 'KhachHang') {
+      alert('Chức năng mua hàng dành cho khách hàng!')
+      return
+    }
+
     if (!maKh) {
       alert('Không tìm thấy thông tin khách hàng!')
       return
@@ -144,13 +153,12 @@ export default function Trangchu() {
   const iconDanhMuc = (danhMuc) => {
     if (danhMuc === 'Thức ăn') return '🥣'
     if (danhMuc === 'Đồ chơi') return '🎾'
-    if (danhMuc === 'Quần áo') return '👕'
     if (danhMuc === 'Phụ kiện') return '🦴'
     if (danhMuc === 'Vệ sinh & chăm sóc') return '🧼'
     return '🐾'
   }
 
-  const vaiTro = taiKhoan.vaiTro
+  const vaiTro = taiKhoan?.vaiTro
 
   const tenVaiTro = {
     Admin: 'Quản trị viên',
@@ -180,140 +188,156 @@ export default function Trangchu() {
           />
         </div>
 
-        {/* MENU DANH MỤC */}
+        {/* MENU ĐIỀU HƯỚNG */}
         <nav className="customer-nav">
-          <a href="#danh-muc">Chó cưng</a>
-          <a href="#danh-muc">Mèo cưng</a>
+          <a href="#trang-chu">Trang chủ</a>
+          <a href="#danh-muc">Cửa hàng</a>
           <a
             href="#san-pham"
-            onClick={() => setCategory('Thức ăn')}
+            onClick={() => setCategory('Tất cả')}
           >
-            Thức ăn
+            Sản phẩm
           </a>
-          <a
-            href="#san-pham"
-            onClick={() => setCategory('Phụ kiện')}
-          >
-            Phụ kiện
-          </a>
-          <a href="#san-pham">Khuyến mãi</a>
         </nav>
 
-        {/* MENU BA GẠCH */}
-        <div className="customer-menu-wrapper">
-          <button
-            className="customer-menu-button"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Mở menu"
-          >
-            {menuOpen ? '✕' : '☰'}
-          </button>
+        {/* LỜI CHÀO VÀ MENU BA GẠCH */}
+        <div className="customer-actions">
+          <span className="customer-greeting">
+            Xin chào, {taiKhoan?.tenDangNhap || 'bạn'}
+          </span>
 
-          {menuOpen && (
-            <>
-              <div
-                className="customer-menu-overlay"
-                onClick={() => setMenuOpen(false)}
-              />
+          <div className="customer-menu-wrapper">
+            <button
+              className="customer-menu-button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Mở menu"
+            >
+              {menuOpen ? '✕' : '☰'}
+            </button>
 
-              <div className="customer-dropdown">
+            {menuOpen && (
+              <>
+                <div
+                  className="customer-menu-overlay"
+                  onClick={() => setMenuOpen(false)}
+                />
 
-                {/* THÔNG TIN TÀI KHOẢN */}
-                <div className="customer-menu-user">
-                  <div className="customer-user-avatar">🐶</div>
+                <div className="customer-dropdown">
+                  {/* THÔNG TIN TÀI KHOẢN */}
+                  <div className="customer-menu-user">
+                    <div className="customer-user-avatar">🐶</div>
 
-                  <div>
-                    <strong>{taiKhoan.tenDangNhap}</strong>
-                    <span>
-                      {tenVaiTro[vaiTro] || vaiTro}
-                    </span>
+                    <div>
+                      <strong>
+                        {taiKhoan?.tenDangNhap || 'Khách tham quan'}
+                      </strong>
+                      <span>
+                        {taiKhoan
+                          ? tenVaiTro[vaiTro] || vaiTro
+                          : 'Chào mừng đến SenPetopia'}
+                      </span>
+                    </div>
                   </div>
+
+                  {/* CHỨC NĂNG KHI CHƯA ĐĂNG NHẬP */}
+                  {!taiKhoan && (
+                    <button onClick={() => {
+                      setMenuOpen(false)
+                      navigate('/dang-nhap')
+                    }}>
+                      🔐 Đăng nhập
+                    </button>
+                  )}
+
+                  {/* CHỨC NĂNG ADMIN */}
+                  {vaiTro === 'Admin' && (
+                    <>
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/quan-ly-tai-khoan')
+                      }}>
+                        👥 Quản lý tài khoản
+                      </button>
+
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/quan-ly-san-pham')
+                      }}>
+                        📦 Quản lý sản phẩm
+                      </button>
+
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/quan-ly-don-hang')
+                      }}>
+                        📋 Quản lý đơn hàng
+                      </button>
+                    </>
+                  )}
+
+                  {/* CHỨC NĂNG NHÂN VIÊN */}
+                  {vaiTro === 'NhanVien' && (
+                    <>
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        alert('Chức năng quản lý đơn hàng sẽ được bổ sung sau!')
+                      }}>
+                        📋 Quản lý đơn hàng
+                      </button>
+
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        alert('Chức năng xử lý đơn hàng sẽ được bổ sung sau!')
+                      }}>
+                        📦 Xử lý đơn hàng
+                      </button>
+                    </>
+                  )}
+
+                  {/* CHỨC NĂNG KHÁCH HÀNG */}
+                  {vaiTro === 'KhachHang' && (
+                    <>
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/don-hang')
+                      }}>
+                        📦 Đơn hàng của tôi
+                      </button>
+
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/gio-hang')
+                      }}>
+                        🛒 Giỏ hàng ({cartCount})
+                      </button>
+                    </>
+                  )}
+
+                  {/* THÔNG TIN CÁ NHÂN */}
+                  {taiKhoan && (
+                    <button onClick={() => {
+                      setMenuOpen(false)
+                      navigate('/thong-tin-ca-nhan')
+                    }}>
+                      👤 Thông tin cá nhân
+                    </button>
+                  )}
+
+                  {/* ĐĂNG XUẤT */}
+                  {taiKhoan && (
+                    <button
+                      className="customer-logout"
+                      onClick={dangXuat}
+                    >
+                      🚪 Đăng xuất
+                    </button>
+                  )}
                 </div>
-
-                {/* CHỨC NĂNG ADMIN */}
-                {vaiTro === 'Admin' && (
-                  <>
-                    <button onClick={() => {
-                      setMenuOpen(false)
-                      navigate('/quan-ly-tai-khoan')
-                    }}>
-                      👥 Quản lý tài khoản
-                    </button>
-
-                    <button onClick={() => {
-                      setMenuOpen(false)
-                      navigate('/quan-ly-san-pham')
-                    }}>
-                      📦 Quản lý sản phẩm
-                    </button>
-
-                    <button onClick={() => {
-                      setMenuOpen(false)
-                       navigate('/quan-ly-don-hang')
-                    }}>
-                      📋 Quản lý đơn hàng
-                    </button>
-                  </>
-                )}
-
-                {/* CHỨC NĂNG NHÂN VIÊN */}
-                {vaiTro === 'NhanVien' && (
-                  <>
-                    <button onClick={() => {
-                      setMenuOpen(false)
-                      alert('Chức năng quản lý đơn hàng sẽ được bổ sung sau!')
-                    }}>
-                      📋 Quản lý đơn hàng
-                    </button>
-
-                    <button onClick={() => {
-                      setMenuOpen(false)
-                      alert('Chức năng xử lý đơn hàng sẽ được bổ sung sau!')
-                    }}>
-                      📦 Xử lý đơn hàng
-                    </button>
-                  </>
-                )}
-
-                {/* CHỨC NĂNG KHÁCH HÀNG */}
-                {vaiTro === 'KhachHang' && (
-                  <>
-                    <button onClick={() => {
-                      setMenuOpen(false)
-                      navigate('/don-hang')
-                    }}>
-                      📦 Đơn hàng của tôi
-                    </button>
-
-                    <button onClick={() => {
-                      setMenuOpen(false)
-                      navigate('/gio-hang')
-                    }}>
-                      🛒 Giỏ hàng ({cartCount})
-                    </button>
-                  </>
-                )}
-
-                {/* THÔNG TIN CÁ NHÂN */}
-                <button onClick={() => {
-                  setMenuOpen(false)
-                  navigate('/thong-tin-ca-nhan')
-                }}>
-                  👤 Thông tin cá nhân
-                </button>
-
-                {/* ĐĂNG XUẤT */}
-                <button
-                  className="customer-logout"
-                  onClick={dangXuat}
-                >
-                  🚪 Đăng xuất
-                </button>
-
-              </div>
-            </>
-          )}
+              </>
+            )}
+          </div>
         </div>
+
       </header>
 
       <main>
@@ -333,7 +357,7 @@ export default function Trangchu() {
             </h1>
 
             <p>
-              Xin chào {taiKhoan.tenDangNhap}!
+              Xin chào {taiKhoan?.tenDangNhap || 'bạn'}!
               Cùng khám phá những sản phẩm chất lượng,
               đáng yêu dành riêng cho người bạn bốn chân của bạn.
             </p>

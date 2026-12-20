@@ -1,20 +1,22 @@
 
 import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import { layDanhSachTinh, layDanhSachPhuongXa } from "./data/diachi"
+import {
+  layDanhSachTinh,
+  layDanhSachPhuongXa
+} from './data/diachi'
 import './App.css'
 
 const DIA_CHI_SHOP =
   'Số 21 Đường Nguyễn Văn Tạo, Nhà Bè, Hiệp Phước, Thành phố Hồ Chí Minh'
 
-// const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
-// const DIA_CHI_API = 'http://localhost:5181/api/DiaChiGiaoHang'
-// const DON_HANG_API = 'http://localhost:5181/api/DonHang'
-
-const KHACH_HANG_API = 'http://senpetopia-api.onrender.com/api/KhachHang'
-const DIA_CHI_API = 'http://senpetopia-api.onrender.com/api/DiaChiGiaoHang'
-const DON_HANG_API = 'http://senpetopia-api.onrender.com/api/DonHang'
-
+//const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
+//const DIA_CHI_API = 'http://localhost:5181/api/DiaChiGiaoHang'
+//const DON_HANG_API = 'http://localhost:5181/api/DonHang'
+const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
+const DIA_CHI_API = 'https://senpetopia-api.onrender.com/api/DiaChiGiaoHang'
+const DON_HANG_API = 'https://senpetopia-api.onrender.com/api/DonHang'
+// Bỏ dấu tiếng Việt để tìm kiếm
 const boDau = (chuoi = '') =>
   chuoi
     .normalize('NFD')
@@ -63,6 +65,7 @@ export default function ThanhToan() {
   const [dangDatHang, setDangDatHang] = useState(false)
   const [daBaoChuyenKhoan, setDaBaoChuyenKhoan] = useState(false)
 
+  // Thông tin thông báo đặt hàng thành công
   const [thongBaoDatHang, setThongBaoDatHang] = useState(null)
 
   // Tải danh sách tỉnh/thành phố
@@ -158,30 +161,22 @@ export default function ThanhToan() {
         }
 
         const danhSach = await diaChiResponse.json()
+        setDanhSachDiaChi(danhSach)
 
-        setDanhSachDiaChi(
-          Array.isArray(danhSach) ? danhSach : []
+        const macDinh = danhSach.find(
+          (item) => item.laMacDinh === true
         )
 
-        const macDinh = Array.isArray(danhSach)
-          ? danhSach.find((item) => item.laMacDinh === true)
-          : null
-
-        const diaChiDuocChon =
-          macDinh || (Array.isArray(danhSach) ? danhSach[0] : null)
-
-        if (diaChiDuocChon) {
-          setDiaChiDangChon(diaChiDuocChon.maDiaChi)
-          setHoTen(diaChiDuocChon.hoTenNguoiNhan || '')
-          setSoDienThoai(diaChiDuocChon.sdtNguoiNhan || '')
-          setTinhThanh(diaChiDuocChon.tinhThanh || '')
-          setPhuongXa(diaChiDuocChon.phuongXa || '')
-          setDiaChiChiTiet(diaChiDuocChon.diaChiChiTiet || '')
+        if (macDinh) {
+          setDiaChiDangChon(macDinh.maDiaChi)
+          setHoTen(macDinh.hoTenNguoiNhan || '')
+          setSoDienThoai(macDinh.sdtNguoiNhan || '')
+          setTinhThanh(macDinh.tinhThanh || '')
+          setPhuongXa(macDinh.phuongXa || '')
+          setDiaChiChiTiet(macDinh.diaChiChiTiet || '')
+        } else {
+          setNhapDiaChiMoi(true)
         }
-
-        // Không tự mở form nhập địa chỉ mới
-        setNhapDiaChiMoi(false)
-
       } catch (error) {
         console.error(error)
         alert(error.message)
@@ -216,7 +211,7 @@ export default function ThanhToan() {
     setHienDanhSachPhuongXa(false)
   }
 
-  // Bấm nút để nhập địa chỉ mới
+  // Nhập địa chỉ mới
   const batDauNhapDiaChiMoi = () => {
     setNhapDiaChiMoi(true)
     setDiaChiDangChon('')
@@ -230,8 +225,6 @@ export default function ThanhToan() {
     setTuKhoaTinh('')
     setTuKhoaPhuongXa('')
     setDanhSachPhuongXa([])
-    setHienDanhSachTinh(false)
-    setHienDanhSachPhuongXa(false)
   }
 
   // Chọn tỉnh/thành phố
@@ -287,7 +280,7 @@ export default function ThanhToan() {
   const money = (n) =>
     Number(n).toLocaleString('vi-VN') + '₫'
 
-  // Nội dung chuyển khoản
+  // Nội dung chuyển khoản: họ tên + số điện thoại
   const noiDungChuyenKhoan =
     `${hoTen.trim()} ${soDienThoai.trim()}`.trim()
 
@@ -316,19 +309,15 @@ export default function ThanhToan() {
       return
     }
 
-    // Chỉ kiểm tra 5 trường khi khách hàng nhập địa chỉ mới
-    // Nếu chọn địa chỉ đã lưu thì bỏ qua bước kiểm tra này
-    if (nhapDiaChiMoi) {
-      if (
-        !hoTen.trim() ||
-        !soDienThoai.trim() ||
-        !tinhThanh.trim() ||
-        !phuongXa.trim() ||
-        !diaChiChiTiet.trim()
-      ) {
-        alert('Vui lòng nhập đầy đủ 5 thông tin nhận hàng.')
-        return
-      }
+    if (
+      !hoTen.trim() ||
+      !soDienThoai.trim() ||
+      !tinhThanh.trim() ||
+      !phuongXa.trim() ||
+      !diaChiChiTiet.trim()
+    ) {
+      alert('Vui lòng nhập đầy đủ 5 thông tin nhận hàng.')
+      return
     }
 
     if (
@@ -378,6 +367,7 @@ export default function ThanhToan() {
 
       localStorage.removeItem('gioHangThanhToan')
 
+      // Hiển thị thông báo đặt hàng thành công
       setThongBaoDatHang({
         maDh: ketQua.maDh,
         tongTienHang: ketQua.tongTienHang,
@@ -461,188 +451,177 @@ export default function ThanhToan() {
                   </>
                 )}
 
-                {/* NÚT LUÔN HIỂN THỊ SAU KHI TẢI ĐỊA CHỈ */}
-                {!nhapDiaChiMoi && (
-                  <button
-                    type="button"
-                    onClick={batDauNhapDiaChiMoi}
-                  >
-                    + Nhập địa chỉ khác
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={batDauNhapDiaChiMoi}
+                >
+                  + Nhập địa chỉ khác
+                </button>
 
-                {/* CHỈ HIỆN FORM KHI BẤM NÚT */}
-                {nhapDiaChiMoi && (
-                  <>
-                    <input
-                      type="text"
-                      placeholder="Họ và tên người nhận"
-                      value={hoTen}
-                      onChange={(e) => {
-                        setHoTen(e.target.value)
-                        setDaBaoChuyenKhoan(false)
+                <input
+                  type="text"
+                  placeholder="Họ và tên người nhận"
+                  value={hoTen}
+                  onChange={(e) => {
+                    setHoTen(e.target.value)
+                    setDaBaoChuyenKhoan(false)
+                  }}
+                />
+
+                <input
+                  type="tel"
+                  placeholder="Số điện thoại"
+                  value={soDienThoai}
+                  onChange={(e) => {
+                    setSoDienThoai(e.target.value)
+                    setDaBaoChuyenKhoan(false)
+                  }}
+                />
+
+                {/* TỈNH / THÀNH PHỐ */}
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    placeholder="Tỉnh / Thành phố"
+                    value={
+                      hienDanhSachTinh
+                        ? tuKhoaTinh
+                        : tinhThanh
+                    }
+                    onFocus={() => {
+                      setTuKhoaTinh('')
+                      setHienDanhSachTinh(true)
+                      setHienDanhSachPhuongXa(false)
+                    }}
+                    onChange={(e) => {
+                      setTuKhoaTinh(e.target.value)
+                      setTinhThanh('')
+                      setPhuongXa('')
+                      setDanhSachPhuongXa([])
+                      setHienDanhSachTinh(true)
+                    }}
+                  />
+
+                  {hienDanhSachTinh && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '100%',
+                        left: 0,
+                        right: 0,
+                        maxHeight: '220px',
+                        overflowY: 'auto',
+                        background: '#fff',
+                        border: '1px solid #ddd',
+                        borderRadius: '6px',
+                        zIndex: 1000
                       }}
-                    />
-
-                    <input
-                      type="tel"
-                      placeholder="Số điện thoại"
-                      value={soDienThoai}
-                      onChange={(e) => {
-                        setSoDienThoai(e.target.value)
-                        setDaBaoChuyenKhoan(false)
-                      }}
-                    />
-
-                    {/* TỈNH / THÀNH PHỐ */}
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
-                        placeholder="Tỉnh / Thành phố"
-                        value={
-                          hienDanhSachTinh
-                            ? tuKhoaTinh
-                            : tinhThanh
-                        }
-                        onFocus={() => {
-                          setTuKhoaTinh('')
-                          setHienDanhSachTinh(true)
-                          setHienDanhSachPhuongXa(false)
-                        }}
-                        onChange={(e) => {
-                          setTuKhoaTinh(e.target.value)
-                          setTinhThanh('')
-                          setPhuongXa('')
-                          setDanhSachPhuongXa([])
-                          setHienDanhSachTinh(true)
-                        }}
-                      />
-
-                      {hienDanhSachTinh && (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: '100%',
-                            left: 0,
-                            right: 0,
-                            maxHeight: '220px',
-                            overflowY: 'auto',
-                            background: '#fff',
-                            border: '1px solid #ddd',
-                            borderRadius: '6px',
-                            zIndex: 1000
-                          }}
-                        >
-                          {dangTaiTinh ? (
-                            <p style={{ padding: '10px' }}>
-                              Đang tải tỉnh/thành phố...
-                            </p>
-                          ) : tinhDuocLoc.length > 0 ? (
-                            tinhDuocLoc.map((item) => (
-                              <div
-                                key={item.ma_tinh}
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => chonTinh(item)}
-                                style={{
-                                  padding: '10px',
-                                  cursor: 'pointer',
-                                  borderBottom: '1px solid #eee'
-                                }}
-                              >
-                                {item.ten}
-                              </div>
-                            ))
-                          ) : (
-                            <p style={{ padding: '10px' }}>
-                              Không tìm thấy tỉnh/thành phố.
-                            </p>
-                          )}
-                        </div>
+                    >
+                      {dangTaiTinh ? (
+                        <p style={{ padding: '10px' }}>
+                          Đang tải tỉnh/thành phố...
+                        </p>
+                      ) : tinhDuocLoc.length > 0 ? (
+                        tinhDuocLoc.map((item) => (
+                          <div
+                            key={item.ma_tinh}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => chonTinh(item)}
+                            style={{
+                              padding: '10px',
+                              cursor: 'pointer',
+                              borderBottom: '1px solid #eee'
+                            }}
+                          >
+                            {item.ten}
+                          </div>
+                        ))
+                      ) : (
+                        <p style={{ padding: '10px' }}>
+                          Không tìm thấy tỉnh/thành phố.
+                        </p>
                       )}
                     </div>
+                  )}
+                </div>
 
-                    {/* PHƯỜNG / XÃ */}
-                    <div style={{ position: 'relative' }}>
-                      <input
-                        type="text"
-                        placeholder={
-                          tinhThanh
-                            ? 'Phường / Xã'
-                            : 'Vui lòng chọn tỉnh/thành phố trước'
-                        }
-                        value={
-                          hienDanhSachPhuongXa
-                            ? tuKhoaPhuongXa
-                            : phuongXa
-                        }
-                        disabled={!tinhThanh}
-                        onFocus={() => {
-                          setTuKhoaPhuongXa('')
-                          setHienDanhSachPhuongXa(true)
-                          setHienDanhSachTinh(false)
-                        }}
-                        onChange={(e) => {
-                          setTuKhoaPhuongXa(e.target.value)
-                          setPhuongXa('')
-                          setHienDanhSachPhuongXa(true)
-                        }}
-                      />
+                {/* PHƯỜNG / XÃ */}
+                <div style={{ position: 'relative' }}>
+                  <input
+                    type="text"
+                    placeholder={
+                      tinhThanh
+                        ? 'Phường / Xã'
+                        : 'Vui lòng chọn tỉnh/thành phố trước'
+                    }
+                    value={
+                      hienDanhSachPhuongXa
+                        ? tuKhoaPhuongXa
+                        : phuongXa
+                    }
+                    disabled={!tinhThanh}
+                    onFocus={() => {
+                      setTuKhoaPhuongXa('')
+                      setHienDanhSachPhuongXa(true)
+                      setHienDanhSachTinh(false)
+                    }}
+                    onChange={(e) => {
+                      setTuKhoaPhuongXa(e.target.value)
+                      setPhuongXa('')
+                      setHienDanhSachPhuongXa(true)
+                    }}
+                  />
 
-                      {hienDanhSachPhuongXa && tinhThanh && (
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: '100%',
-                            left: 0,
-                            right: 0,
-                            maxHeight: '220px',
-                            overflowY: 'auto',
-                            background: '#fff',
-                            border: '1px solid #ddd',
-                            borderRadius: '6px',
-                            zIndex: 1000
-                          }}
-                        >
-                          {dangTaiPhuongXa ? (
-                            <p style={{ padding: '10px' }}>
-                              Đang tải phường/xã...
-                            </p>
-                          ) : phuongXaDuocLoc.length > 0 ? (
-                            phuongXaDuocLoc.map((item) => (
-                              <div
-                                key={item.ma_xa}
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => chonPhuongXa(item)}
-                                style={{
-                                  padding: '10px',
-                                  cursor: 'pointer',
-                                  borderBottom: '1px solid #eee'
-                                }}
-                              >
-                                {item.ten}
-                              </div>
-                            ))
-                          ) : (
-                            <p style={{ padding: '10px' }}>
-                              Không tìm thấy phường/xã.
-                            </p>
-                          )}
-                        </div>
+                  {hienDanhSachPhuongXa && tinhThanh && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '100%',
+                        left: 0,
+                        right: 0,
+                        maxHeight: '220px',
+                        overflowY: 'auto',
+                        background: '#fff',
+                        border: '1px solid #ddd',
+                        borderRadius: '6px',
+                        zIndex: 1000
+                      }}
+                    >
+                      {dangTaiPhuongXa ? (
+                        <p style={{ padding: '10px' }}>
+                          Đang tải phường/xã...
+                        </p>
+                      ) : phuongXaDuocLoc.length > 0 ? (
+                        phuongXaDuocLoc.map((item) => (
+                          <div
+                            key={item.ma_xa}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => chonPhuongXa(item)}
+                            style={{
+                              padding: '10px',
+                              cursor: 'pointer',
+                              borderBottom: '1px solid #eee'
+                            }}
+                          >
+                            {item.ten}
+                          </div>
+                        ))
+                      ) : (
+                        <p style={{ padding: '10px' }}>
+                          Không tìm thấy phường/xã.
+                        </p>
                       )}
                     </div>
+                  )}
+                </div>
 
-                    <input
-                      type="text"
-                      placeholder="Số nhà, tên đường"
-                      value={diaChiChiTiet}
-                      onChange={(e) =>
-                        setDiaChiChiTiet(e.target.value)
-                      }
-                    />
-                  </>
-                )}
+                <input
+                  type="text"
+                  placeholder="Số nhà, tên đường"
+                  value={diaChiChiTiet}
+                  onChange={(e) => setDiaChiChiTiet(e.target.value)}
+                />
 
-                {/* GHI CHÚ ĐƠN HÀNG LUÔN HIỂN THỊ */}
                 <textarea
                   placeholder="Ghi chú đơn hàng"
                   rows="3"
@@ -651,6 +630,7 @@ export default function ThanhToan() {
                 />
               </>
             )}
+
           </section>
 
           {/* THÔNG TIN ĐƠN HÀNG */}
@@ -676,6 +656,7 @@ export default function ThanhToan() {
               )}
             </div>
 
+            {/* PHƯƠNG THỨC GIAO HÀNG */}
             <h3>Phương thức giao hàng</h3>
 
             <div className="checkout-method">
@@ -714,6 +695,7 @@ export default function ThanhToan() {
               </label>
             </div>
 
+            {/* PHƯƠNG THỨC THANH TOÁN */}
             <h3>Phương thức thanh toán</h3>
 
             <div className="checkout-method">
@@ -746,6 +728,7 @@ export default function ThanhToan() {
               </label>
             </div>
 
+            {/* THÔNG TIN CHUYỂN KHOẢN */}
             {thanhToan === 'ChuyenKhoan' && (
               <div className="checkout-bank">
                 <h3>Thông tin chuyển khoản</h3>
@@ -795,6 +778,7 @@ export default function ThanhToan() {
               </div>
             )}
 
+            {/* TỔNG TIỀN */}
             <div className="checkout-total">
               <p>
                 Tổng tiền hàng:
