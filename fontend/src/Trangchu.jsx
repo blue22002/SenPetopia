@@ -157,16 +157,6 @@ export default function Trangchu() {
     return matchName && matchCategory
   })
 
-  // Tự động cuộn xuống kết quả tìm kiếm
-useEffect(() => {
-  if (keyword.trim() !== '') {
-    document.getElementById('san-pham')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
-  }
-}, [keyword])
-
   const chonDanhMuc = (tenDanhMuc) => {
     setCategory(tenDanhMuc)
     setMenuOpen(false)
@@ -220,6 +210,14 @@ useEffect(() => {
             placeholder="🔍 Tìm kiếm sản phẩm..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                document.getElementById('san-pham')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                })
+              }
+            }}
           />
         </div>
 
@@ -311,23 +309,23 @@ useEffect(() => {
                   )}
 
                   {/* CHỨC NĂNG NHÂN VIÊN */}
-                    {vaiTro === 'NhanVien' && (
-                      <>
-                        <button onClick={() => {
-                          setMenuOpen(false)
-                          navigate('/quan-ly-san-pham')
-                        }}>
-                          📦 Quản lý sản phẩm
-                        </button>
+                  {vaiTro === 'NhanVien' && (
+                    <>
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/quan-ly-san-pham')
+                      }}>
+                        📦 Quản lý sản phẩm
+                      </button>
 
-                        <button onClick={() => {
-                          setMenuOpen(false)
-                          navigate('/admin/don-hang')
-                        }}>
-                          📋 Quản lý đơn hàng
-                        </button>
-                      </>
-                    )}
+                      <button onClick={() => {
+                        setMenuOpen(false)
+                        navigate('/admin/don-hang')
+                      }}>
+                        📋 Quản lý đơn hàng
+                      </button>
+                    </>
+                  )}
 
                   {/* CHỨC NĂNG KHÁCH HÀNG */}
                   {vaiTro === 'KhachHang' && (
@@ -377,7 +375,7 @@ useEffect(() => {
 
       <main>
 
-        {/* BANNER - GIỮ ẢNH CŨ */}
+        {/* BANNER */}
         <section
           className="customer-hero"
           id="trang-chu"
@@ -493,6 +491,12 @@ useEffect(() => {
             <p>
               Lựa chọn những món đồ phù hợp nhất cho bé yêu.
             </p>
+
+            {keyword.trim() !== '' && (
+              <p className="customer-search-result-text">
+                🔍 Kết quả tìm kiếm cho: "{keyword}"
+              </p>
+            )}
           </div>
 
           <div className="customer-product-tools">
