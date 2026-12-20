@@ -761,7 +761,7 @@ select {
   background: linear-gradient(115deg, #fff0df 0%, #ffe2d2 55%, #fbd6c3 100%);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 35px;
   position: relative;
   overflow: hidden;
@@ -779,9 +779,11 @@ select {
 }
 
 .customer-hero-text {
-  max-width: 580px;
+  max-width: 700px;
+  width: 100%;
   position: relative;
   z-index: 2;
+  text-align: center;
 }
 
 .customer-eyebrow {
