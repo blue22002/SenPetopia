@@ -3,13 +3,13 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 // API
-//const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
-//const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
-//const GIO_HANG_API = 'https://senpetopia-api.onrender.com/api/GioHang'
+const API_URL = 'https://senpetopia-api.onrender.com/api/SanPham'
+const KHACH_HANG_API = 'https://senpetopia-api.onrender.com/api/KhachHang'
+const GIO_HANG_API = 'https://senpetopia-api.onrender.com/api/GioHang'
 
-const API_URL = 'http://localhost:5181/api/SanPham'
-const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
-const GIO_HANG_API = 'http://localhost:5181/api/GioHang'
+//const API_URL = 'http://localhost:5181/api/SanPham'
+//const KHACH_HANG_API = 'http://localhost:5181/api/KhachHang'
+//const GIO_HANG_API = 'http://localhost:5181/api/GioHang'
 
 const CATEGORIES = [
   { icon: '🥣', name: 'Thức ăn', description: 'Dinh dưỡng mỗi ngày' },
