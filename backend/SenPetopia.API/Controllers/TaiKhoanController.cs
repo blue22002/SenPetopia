@@ -118,6 +118,9 @@ namespace SenPetopia.API.Controllers
                 string.IsNullOrWhiteSpace(request.VaiTro))
                 return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin" });
 
+            if (!new[] { "KhachHang", "NhanVien", "Admin" }.Contains(request.VaiTro))
+                return BadRequest(new { message = "Vai trò không hợp lệ" });
+
             bool daTonTai = await _context.TaiKhoans.AnyAsync(
                 x => x.TenDangNhap == request.TenDangNhap ||
                      x.Email == request.Email
@@ -255,6 +258,9 @@ namespace SenPetopia.API.Controllers
                 string.IsNullOrWhiteSpace(request.Email) ||
                 string.IsNullOrWhiteSpace(request.VaiTro))
                 return BadRequest(new { message = "Vui lòng nhập đầy đủ thông tin" });
+
+            if (!new[] { "KhachHang", "NhanVien", "Admin" }.Contains(request.VaiTro))
+                return BadRequest(new { message = "Vai trò không hợp lệ" });
 
             bool trungThongTin = await _context.TaiKhoans.AnyAsync(
                 x => x.MaTk != maTk &&

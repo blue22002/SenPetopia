@@ -3361,3 +3361,11 @@ select {
   font-size: 14px;
   color: #666;
 }
+.customer-category-image {
+  width: 130px;
+  height: 110px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+}

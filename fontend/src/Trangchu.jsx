@@ -12,10 +12,26 @@ const GIO_HANG_API = 'https://senpetopia-api.onrender.com/api/GioHang'
 //const GIO_HANG_API = 'http://localhost:5181/api/GioHang'
 
 const CATEGORIES = [
-  { icon: '🥣', name: 'Thức ăn', description: 'Dinh dưỡng mỗi ngày' },
-  { icon: '🎾', name: 'Đồ chơi', description: 'Vui chơi thỏa thích' },
-  { icon: '🦴', name: 'Phụ kiện', description: 'Những món đồ đáng yêu' },
-  { icon: '🧼', name: 'Vệ sinh & chăm sóc', description: 'Chăm sóc bé mỗi ngày' },
+  {
+    name: 'Thức ăn',
+    description: 'Dinh dưỡng mỗi ngày',
+    image: '/images/danh-muc-thuc-an.png',
+  },
+  {
+    name: 'Đồ chơi',
+    description: 'Vui chơi thỏa thích',
+    image: '/images/danh-muc-do-choi.png',
+  },
+  {
+    name: 'Phụ kiện',
+    description: 'Những món đồ đáng yêu',
+    image: '/images/danh-muc-phu-kien.png',
+  },
+  {
+    name: 'Vệ sinh & chăm sóc',
+    description: 'Chăm sóc bé mỗi ngày',
+    image: '/images/danh-muc-ve-sinh-cham-soc.png',
+  },
 ]
 
 const money = (n) =>
@@ -167,7 +183,16 @@ export default function Trangchu() {
   }
 
   return (
-    <div className="customer-page">
+    <div
+      className="customer-page"
+      style={{
+        backgroundImage: "url('/images/background-home.png')",
+        backgroundSize: '100% auto',
+        backgroundPosition: 'center top',
+        backgroundRepeat: 'repeat-y',
+        backgroundAttachment: 'fixed',
+      }}
+    >
 
       {/* HEADER */}
       <header className="customer-header">
@@ -276,23 +301,23 @@ export default function Trangchu() {
                   )}
 
                   {/* CHỨC NĂNG NHÂN VIÊN */}
-                  {vaiTro === 'NhanVien' && (
-                    <>
-                      <button onClick={() => {
-                        setMenuOpen(false)
-                        alert('Chức năng quản lý đơn hàng sẽ được bổ sung sau!')
-                      }}>
-                        📋 Quản lý đơn hàng
-                      </button>
+                    {vaiTro === 'NhanVien' && (
+                      <>
+                        <button onClick={() => {
+                          setMenuOpen(false)
+                          navigate('/quan-ly-san-pham')
+                        }}>
+                          📦 Quản lý sản phẩm
+                        </button>
 
-                      <button onClick={() => {
-                        setMenuOpen(false)
-                        alert('Chức năng xử lý đơn hàng sẽ được bổ sung sau!')
-                      }}>
-                        📦 Xử lý đơn hàng
-                      </button>
-                    </>
-                  )}
+                        <button onClick={() => {
+                          setMenuOpen(false)
+                          navigate('/admin/don-hang')
+                        }}>
+                          📋 Quản lý đơn hàng
+                        </button>
+                      </>
+                    )}
 
                   {/* CHỨC NĂNG KHÁCH HÀNG */}
                   {vaiTro === 'KhachHang' && (
@@ -342,12 +367,20 @@ export default function Trangchu() {
 
       <main>
 
-        {/* BANNER */}
-        <section className="customer-hero" id="trang-chu">
-
+        {/* BANNER - GIỮ ẢNH CŨ */}
+        <section
+          className="customer-hero"
+          id="trang-chu"
+          style={{
+            backgroundImage: "url('/images/background-home.webp')",
+            backgroundSize: '100% 100%',
+            backgroundPosition: 'center',
+            backgroundRepeat: 'no-repeat',
+            minHeight: '520px',
+          }}
+        >
           <div className="customer-hero-text">
             <span className="customer-eyebrow">
-              🐾 CHÀO MỪNG ĐẾN VỚI SENPETOPIA
             </span>
 
             <h1>
@@ -373,18 +406,6 @@ export default function Trangchu() {
               ❤️ Chăm sóc bé yêu bằng những điều tốt nhất
             </div>
           </div>
-
-          <div className="customer-hero-image">
-            <div className="customer-hero-circle">
-              <span className="customer-hero-dog">🐕</span>
-              <span className="customer-hero-cat">🐈</span>
-            </div>
-
-            <div className="customer-hero-sticker">
-              🐾 Pet shop yêu thương
-            </div>
-          </div>
-
         </section>
 
         {/* THÔNG ĐIỆP CỬA HÀNG */}
@@ -436,9 +457,11 @@ export default function Trangchu() {
                 }`}
                 onClick={() => chonDanhMuc(c.name)}
               >
-                <span className="customer-category-icon">
-                  {c.icon}
-                </span>
+                <img
+                  className="customer-category-image"
+                  src={c.image}
+                  alt={c.name}
+                />
 
                 <strong>{c.name}</strong>
                 <small>{c.description}</small>
@@ -505,18 +528,18 @@ export default function Trangchu() {
                     key={p.maSP}
                   >
                     <div className="customer-product-image">
-                    {p.hinhAnh ? (
-                      <img
-                        src={p.hinhAnh}
-                        alt={p.tenSP}
-                        className="customer-product-real-image"
-                      />
-                    ) : (
-                      <span>{iconDanhMuc(p.danhMuc)}</span>
-                    )}
+                      {p.hinhAnh ? (
+                        <img
+                          src={p.hinhAnh}
+                          alt={p.tenSP}
+                          className="customer-product-real-image"
+                        />
+                      ) : (
+                        <span>{iconDanhMuc(p.danhMuc)}</span>
+                      )}
 
-                    <small>{p.danhMuc}</small>
-                  </div>
+                      <small>{p.danhMuc}</small>
+                    </div>
 
                     <div className="customer-product-info">
                       <h3>{p.tenSP}</h3>

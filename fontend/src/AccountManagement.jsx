@@ -9,19 +9,24 @@ export default function AccountManagement({ onBack }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showForm, setShowForm] = useState(false)
+
   const [tenDangNhap, setTenDangNhap] = useState('')
   const [matKhau, setMatKhau] = useState('')
+  const [email, setEmail] = useState('')
   const [vaiTro, setVaiTro] = useState('KhachHang')
   const [message, setMessage] = useState('')
 
   const [editingId, setEditingId] = useState(null)
   const [editTenDangNhap, setEditTenDangNhap] = useState('')
+  const [editEmail, setEditEmail] = useState('')
   const [editVaiTro, setEditVaiTro] = useState('KhachHang')
   const [editMatKhauMoi, setEditMatKhauMoi] = useState('')
+
   const navigate = useNavigate()
 
   const loadAccounts = () => {
     setLoading(true)
+
     fetch(`${API_URL}/danh-sach`)
       .then(response => {
         if (!response.ok) throw new Error('Không thể tải tài khoản')
@@ -52,6 +57,7 @@ export default function AccountManagement({ onBack }) {
         body: JSON.stringify({
           tenDangNhap,
           matKhau,
+          email,
           vaiTro
         })
       })
@@ -66,6 +72,7 @@ export default function AccountManagement({ onBack }) {
       setMessage('Tạo tài khoản thành công!')
       setTenDangNhap('')
       setMatKhau('')
+      setEmail('')
       setVaiTro('KhachHang')
       setShowForm(false)
       loadAccounts()
@@ -106,6 +113,7 @@ export default function AccountManagement({ onBack }) {
         },
         body: JSON.stringify({
           tenDangNhap: editTenDangNhap,
+          email: editEmail,
           vaiTro: editVaiTro,
           matKhauMoi: editMatKhauMoi
         })
@@ -125,6 +133,25 @@ export default function AccountManagement({ onBack }) {
     } catch {
       alert('Không thể kết nối Backend')
     }
+  }
+
+  const hienThiVaiTro = (role) => {
+    switch (role) {
+      case 'KhachHang':
+        return 'Khách hàng'
+      case 'NhanVien':
+        return 'Nhân viên'
+      case 'Admin':
+        return 'Quản trị viên'
+      default:
+        return role
+    }
+  }
+
+  const hienThiTrangThai = (status) => {
+    return status === true || status === 'HoatDong'
+      ? 'Hoạt động'
+      : 'Đã khóa'
   }
 
   return (
@@ -156,6 +183,14 @@ export default function AccountManagement({ onBack }) {
             />
 
             <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <input
               type="password"
               placeholder="Mật khẩu"
               value={matKhau}
@@ -168,13 +203,15 @@ export default function AccountManagement({ onBack }) {
               onChange={(e) => setVaiTro(e.target.value)}
             >
               <option value="KhachHang">Khách hàng</option>
-              <option value="NhanVienBanHang">Nhân viên bán hàng</option>
-              <option value="NhanVienKho">Nhân viên kho</option>
-              <option value="QuanTriVien">Quản trị viên</option>
+              <option value="NhanVien">Nhân viên</option>
             </select>
 
             <button type="submit">Lưu tài khoản</button>
-            <button type="button" onClick={() => setShowForm(false)}>
+
+            <button
+              type="button"
+              onClick={() => setShowForm(false)}
+            >
               Hủy
             </button>
           </form>
@@ -194,14 +231,21 @@ export default function AccountManagement({ onBack }) {
               required
             />
 
+            <input
+              type="email"
+              placeholder="Email"
+              value={editEmail}
+              onChange={(e) => setEditEmail(e.target.value)}
+              required
+            />
+
             <select
               value={editVaiTro}
               onChange={(e) => setEditVaiTro(e.target.value)}
             >
               <option value="KhachHang">Khách hàng</option>
-              <option value="NhanVienBanHang">Nhân viên bán hàng</option>
-              <option value="NhanVienKho">Nhân viên kho</option>
-              <option value="QuanTriVien">Quản trị viên</option>
+              <option value="NhanVien">Nhân viên</option>
+              <option value="Admin">Quản trị viên</option>
             </select>
 
             <input
@@ -228,7 +272,10 @@ export default function AccountManagement({ onBack }) {
         <button onClick={loadAccounts}>↻ Làm mới</button>
 
         {loading && <p>Đang tải dữ liệu...</p>}
-        {error && <p className="error-message">{error}</p>}
+
+        {error && (
+          <p className="error-message">{error}</p>
+        )}
 
         {!loading && !error && (
           <table>
@@ -248,8 +295,8 @@ export default function AccountManagement({ onBack }) {
                 <tr key={account.maTk}>
                   <td>{account.maTk}</td>
                   <td>{account.tenDangNhap}</td>
-                  <td>{account.vaiTro}</td>
-                  <td>{account.trangThai}</td>
+                  <td>{hienThiVaiTro(account.vaiTro)}</td>
+                  <td>{hienThiTrangThai(account.trangThai)}</td>
                   <td>
                     {new Date(account.ngayTao).toLocaleDateString('vi-VN')}
                   </td>
@@ -258,6 +305,7 @@ export default function AccountManagement({ onBack }) {
                       onClick={() => {
                         setEditingId(account.maTk)
                         setEditTenDangNhap(account.tenDangNhap)
+                        setEditEmail(account.email || '')
                         setEditVaiTro(account.vaiTro)
                         setEditMatKhauMoi('')
                       }}
@@ -266,7 +314,8 @@ export default function AccountManagement({ onBack }) {
                     </button>
 
                     <button onClick={() => toggleStatus(account.maTk)}>
-                      {account.trangThai === 'HoatDong'
+                      {account.trangThai === true ||
+                      account.trangThai === 'HoatDong'
                         ? 'Khóa'
                         : 'Mở khóa'}
                     </button>
