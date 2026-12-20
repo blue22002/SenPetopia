@@ -157,6 +157,16 @@ export default function Trangchu() {
     return matchName && matchCategory
   })
 
+  // Tự động cuộn xuống kết quả tìm kiếm
+useEffect(() => {
+  if (keyword.trim() !== '') {
+    document.getElementById('san-pham')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+}, [keyword])
+
   const chonDanhMuc = (tenDanhMuc) => {
     setCategory(tenDanhMuc)
     setMenuOpen(false)
