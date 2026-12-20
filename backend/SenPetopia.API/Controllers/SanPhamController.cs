@@ -64,7 +64,7 @@ namespace SenPetopia.API.Controllers
                 await file.CopyToAsync(stream);
             }
 
-            var imageUrl = $"{Request.Scheme}://{Request.Host}/images/products/{fileName}";
+            var imageUrl = $"https://senpetopia-api.onrender.com/images/products/{fileName}";
 
             return Ok(new
             {
