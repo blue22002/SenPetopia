@@ -26,6 +26,11 @@ namespace SenPetopia.API.Models
         [Required]
         [Column("dia_chi_chi_tiet", TypeName = "text")]
         public string DiaChiChiTiet { get; set; } = string.Empty;
+        [Column("tinh_thanh", TypeName = "varchar(100)")]
+        public string TinhThanh { get; set; } = string.Empty;
+
+        [Column("phuong_xa", TypeName = "varchar(100)")]
+        public string PhuongXa { get; set; } = string.Empty;
 
         [Column("la_mac_dinh")]
         public bool LaMacDinh { get; set; } = false;

@@ -328,7 +328,13 @@ export default function ThanhToan() {
       alert('Giỏ hàng đang trống.')
       return
     }
-
+console.log('Thông tin nhận hàng:', {
+  hoTen,
+  soDienThoai,
+  tinhThanh,
+  phuongXa,
+  diaChiChiTiet
+})
     if (
       !hoTen.trim() ||
       !soDienThoai.trim() ||

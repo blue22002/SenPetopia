@@ -70,6 +70,8 @@ namespace SenPetopia.API.Controllers
 
             diaChi.HoTenNguoiNhan = diaChiMoi.HoTenNguoiNhan;
             diaChi.SdtNguoiNhan = diaChiMoi.SdtNguoiNhan;
+            diaChi.TinhThanh = diaChiMoi.TinhThanh;
+            diaChi.PhuongXa = diaChiMoi.PhuongXa;
             diaChi.DiaChiChiTiet = diaChiMoi.DiaChiChiTiet;
 
             await _context.SaveChangesAsync();
