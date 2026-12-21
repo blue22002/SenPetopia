@@ -245,7 +245,11 @@ export default function AccountManagement({ onBack }) {
             >
               <option value="KhachHang">Khách hàng</option>
               <option value="NhanVien">Nhân viên</option>
-              <option value="Admin">Quản trị viên</option>
+              {editVaiTro === 'Admin' && (
+                <option value="Admin" disabled>
+                  Quản trị viên
+                </option>
+              )}
             </select>
 
             <input
@@ -313,12 +317,14 @@ export default function AccountManagement({ onBack }) {
                       Sửa
                     </button>
 
+                   {account.vaiTro !== 'Admin' && (
                     <button onClick={() => toggleStatus(account.maTk)}>
                       {account.trangThai === true ||
                       account.trangThai === 'HoatDong'
                         ? 'Khóa'
                         : 'Mở khóa'}
                     </button>
+                  )}
                   </td>
                 </tr>
               ))}
