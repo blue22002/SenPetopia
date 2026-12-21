@@ -89,6 +89,7 @@ namespace SenPetopia.API.Controllers
                     danhMuc = dm.TenDanhMuc,
                     giaBan = sp.GiaBan,
                     soLuongTon = sp.SoLuongTon,
+                    soLuongBan = sp.SoLuongBan,
                     hinhAnh = sp.HinhAnh,
                     moTa = sp.MoTa,
                     trangThai = sp.TrangThai
