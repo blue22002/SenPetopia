@@ -150,18 +150,6 @@ export default function Login() {
               required
             />
 
-            <div style={{ textAlign: 'right' }}>
-              <span
-                onClick={() => chuyenCheDo('forgot')}
-                style={{
-                  color: '#d97736',
-                  cursor: 'pointer',
-                  fontSize: '14px'
-                }}
-              >
-                Quên mật khẩu?
-              </span>
-            </div>
 
             {error && <p className="error-message">{error}</p>}
 
