@@ -3401,3 +3401,18 @@ select {
   margin: 0 auto 12px;
   border-radius: 14px;
 }
+/* Tên và ảnh sản phẩm */
+.cart-product-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Ảnh sản phẩm */
+.cart-product-image {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 8px;
+  background-color: #fff;
+}

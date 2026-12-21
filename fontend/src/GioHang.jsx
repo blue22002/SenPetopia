@@ -165,7 +165,16 @@ const thanhToan = () => {
                 <tbody>
                   {items.map(item => (
                     <tr key={item.maGh}>
-                      <td>{item.tenSP}</td>
+                     <td>
+                        <div className="cart-product-info">
+                          <span>{item.tenSP}</span>
+                          <img
+                            src={item.hinhAnh}
+                            alt={item.tenSP}
+                            className="cart-product-image"
+                          />
+                        </div>
+                      </td>
                       <td>{money(item.giaBan)}</td>
                       <td>
                         <div className="cart-quantity">
