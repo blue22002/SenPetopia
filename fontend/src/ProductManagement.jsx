@@ -15,7 +15,7 @@ export default function ProductManagement({ onBack }) {
   const [danhMuc, setDanhMuc] = useState('DM001')
   const [giaBan, setGiaBan] = useState('')
   const [soLuongTon, setSoLuongTon] = useState('')
-   const [sldaban, setSoLuongBan] = useState('')
+  const [sldaban, setSoLuongBan] = useState('')
 
   const [sanPhamDangSua, setSanPhamDangSua] = useState(null)
   const [hinhAnh, setHinhAnh] = useState(null)

@@ -93,8 +93,8 @@ namespace SenPetopia.API.Controllers
 
             if (soLuongMoi > sanPham.SoLuongTon)
                 return BadRequest(new { message = "Số lượng vượt quá tồn kho." });
-
-            int sldaban =  sanPham.SoLuongTon- soLuongMoi;
+            int sldaban = 0;
+            sldaban =  sanPham.SoLuongTon - soLuongMoi;
 
             if (chiTiet == null)
             {

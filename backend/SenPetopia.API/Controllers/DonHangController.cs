@@ -380,6 +380,7 @@ namespace SenPetopia.API.Controllers
                     });
 
                     sanPham.SoLuongTon -= item.SoLuong;
+                    sanPham.SoLuongBan += item.SoLuong;
                 }
 
                 decimal tongThanhToan =

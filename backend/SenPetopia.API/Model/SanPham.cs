@@ -25,6 +25,8 @@ namespace SenPetopia.API.Models
 
         [Column("so_luong_ton")]
         public int SoLuongTon { get; set; }
+        [Column("so_luong_ban")]
+        public int SoLuongBan { get; set; } = 0;
 
         [Column("hinh_anh")]
         public string? HinhAnh { get; set; }
