@@ -34,6 +34,9 @@ namespace SenPetopia.API.Controllers
             if (string.IsNullOrWhiteSpace(diaChi.MaKh))
                 return BadRequest("Mã khách hàng không hợp lệ");
 
+            Console.WriteLine($"TinhThanh: {diaChi.TinhThanh}");
+            Console.WriteLine($"PhuongXa: {diaChi.PhuongXa}");
+
             diaChi.MaDiaChi = "DC" + Guid.NewGuid().ToString("N")[..10];
 
             _context.DiaChiGiaoHang.Add(diaChi);
