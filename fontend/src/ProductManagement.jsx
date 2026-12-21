@@ -15,6 +15,7 @@ export default function ProductManagement({ onBack }) {
   const [danhMuc, setDanhMuc] = useState('DM001')
   const [giaBan, setGiaBan] = useState('')
   const [soLuongTon, setSoLuongTon] = useState('')
+   const [sldaban, setSoLuongBan] = useState('')
 
   const [sanPhamDangSua, setSanPhamDangSua] = useState(null)
   const [hinhAnh, setHinhAnh] = useState(null)
@@ -44,6 +45,7 @@ export default function ProductManagement({ onBack }) {
     setTenSP('')
     setGiaBan('')
     setSoLuongTon('')
+    setSoLuongBan('')
     setDanhMuc('DM001')
     setSanPhamDangSua(null)
     setHinhAnh(null)
@@ -144,6 +146,7 @@ export default function ProductManagement({ onBack }) {
     setDanhMuc(p.maDM)
     setGiaBan(p.giaBan)
     setSoLuongTon(p.soLuongTon)
+    setSoLuongBan(p.soLuongBan)
     setHinhAnh(null)
     setAnhPreview(p.hinhAnh || '')
   }
@@ -262,6 +265,7 @@ export default function ProductManagement({ onBack }) {
                   <th>Mã SP</th>
                   <th>Ảnh</th>
                   <th>Tên sản phẩm</th>
+                  <th>Đã bán</th>
                   <th>Danh mục</th>
                   <th>Giá bán</th>
                   <th>Số lượng</th>
@@ -287,6 +291,7 @@ export default function ProductManagement({ onBack }) {
                     </td>
 
                     <td>{p.tenSP}</td>
+                    <td>{p.soLuongBan}</td>
                     <td>{p.danhMuc}</td>
                     <td>{money(p.giaBan)}</td>
                     <td>{p.soLuongTon}</td>
